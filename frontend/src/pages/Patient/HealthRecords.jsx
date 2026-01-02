@@ -7,9 +7,9 @@ import {
   Trash2,
   File,
   Image,
-  FileType,
   Plus,
-  Filter
+  Filter,
+  X
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { formatDate, getRecordTypeLabel, getFileIcon } from '../../utils/helpers'
@@ -29,10 +29,10 @@ const HealthRecords = () => {
   })
 
   const recordTypes = [
-    { value: 'prescription', label: 'Prescription' },
-    { value: 'lab_report', label: 'Lab Report' },
-    { value: 'diagnosis', label: 'Diagnosis' },
-    { value: 'other', label: 'Other' }
+    { value: 'prescription', label: 'Prescription', color: 'bg-green-100 text-green-700' },
+    { value: 'lab_report', label: 'Lab Report', color: 'bg-blue-100 text-blue-700' },
+    { value: 'diagnosis', label: 'Diagnosis', color: 'bg-purple-100 text-purple-700' },
+    { value: 'other', label: 'Other', color: 'bg-slate-100 text-slate-700' }
   ]
 
   useEffect(() => {
@@ -107,174 +107,180 @@ const HealthRecords = () => {
     }
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-      </div>
-    )
-  }
-
   return (
-    <div>
-      <div className="mb-8">
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">Health Records</h1>
-            <p className="text-gray-600 mt-1">Upload and manage your medical documents</p>
-          </div>
-          <button
-            onClick={() => setShowUploadForm(true)}
-            className="btn btn-primary flex items-center gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            Upload Record
-          </button>
+    <div className="animate-in fade-in duration-500 text-slate-900">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-900">Health Records</h1>
+          <p className="text-slate-500 mt-2">Securely store and access your medical history</p>
         </div>
+        <button
+          onClick={() => setShowUploadForm(true)}
+          className="btn-primary flex items-center gap-2 px-6 py-3 rounded-xl shadow-lg shadow-blue-500/30"
+        >
+          <Plus className="w-5 h-5" />
+          <span className="font-bold">Upload Record</span>
+        </button>
       </div>
 
-      {/* Upload Form Modal */}
+      {/* Stats Summary */}
+      {records.length > 0 && (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          {recordTypes.map(type => (
+            <div key={type.value} className="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-col items-center text-center">
+              <span className={`text-xs font-bold uppercase tracking-wider mb-2 px-2 py-1 rounded-full ${type.color.replace('text-', 'bg-opacity-20 text-')}`}>{type.label}</span>
+              <span className="text-2xl font-bold text-slate-900">{records.filter(r => r.recordType === type.value).length}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Filter Bar */}
+      <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 mb-8 flex flex-col md:flex-row gap-4 items-center">
+        <div className="flex-1 flex items-center gap-3 w-full">
+          <div className="p-2 bg-slate-50 rounded-lg">
+            <Filter className="w-5 h-5 text-slate-400" />
+          </div>
+          <select
+            value={filterType}
+            onChange={(e) => setFilterType(e.target.value)}
+            className="flex-1 bg-transparent border-none outline-none font-medium text-slate-700 focus:ring-0 cursor-pointer"
+          >
+            <option value="">All Record Types</option>
+            {recordTypes.map((type) => (
+              <option key={type.value} value={type.value}>{type.label}</option>
+            ))}
+          </select>
+        </div>
+        {filterType && (
+          <button
+            onClick={() => setFilterType('')}
+            className="text-sm font-medium text-red-500 hover:text-red-600 px-4"
+          >
+            Clear Filter
+          </button>
+        )}
+      </div>
+
+      {/* Upload Modal */}
       {showUploadForm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6">
-              <div className="flex justify-between items-center mb-6">
-                <h2 className="text-xl font-bold text-gray-900">Upload Health Record</h2>
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-in zoom-in-95 duration-200">
+            <div className="p-8">
+              <div className="flex justify-between items-center mb-8">
+                <div>
+                  <h2 className="text-2xl font-bold text-slate-900">Upload Document</h2>
+                  <p className="text-slate-500 text-sm mt-1">Add a new record to your history</p>
+                </div>
                 <button
                   onClick={() => setShowUploadForm(false)}
-                  className="text-gray-400 hover:text-gray-600"
+                  className="p-2 hover:bg-slate-100 rounded-full transition-colors"
                 >
-                  ✕
+                  <X className="w-6 h-6 text-slate-400" />
                 </button>
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-6">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Title *
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.title}
-                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                    className="input"
-                    placeholder="e.g., Blood Test Report, ECG Results"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Description
-                  </label>
-                  <textarea
-                    value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    rows="3"
-                    className="input"
-                    placeholder="Describe this health record..."
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Record Type *
-                    </label>
-                    <select
-                      value={formData.recordType}
-                      onChange={(e) => setFormData({ ...formData, recordType: e.target.value })}
-                      className="input"
-                      required
-                    >
-                      {recordTypes.map((type) => (
-                        <option key={type.value} value={type.value}>
-                          {type.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Tags
-                    </label>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Record Title</label>
                     <input
                       type="text"
-                      value={formData.tags}
-                      onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
-                      className="input"
-                      placeholder="e.g., blood-test, ecg, annual"
+                      value={formData.title}
+                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                      placeholder="e.g. Annual Blood Test"
+                      required
                     />
-                    <p className="text-xs text-gray-500 mt-1">
-                      Separate tags with commas
-                    </p>
                   </div>
-                </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Document (Optional)
-                  </label>
-                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-                    {formData.document ? (
-                      <div>
-                        <File className="w-12 h-12 text-blue-600 mx-auto mb-3" />
-                        <p className="font-medium text-gray-900">{formData.document.name}</p>
-                        <p className="text-sm text-gray-600 mt-1">
-                          {(formData.document.size / 1024 / 1024).toFixed(2)} MB
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => setFormData({ ...formData, document: null })}
-                          className="text-red-600 text-sm mt-2 hover:text-red-700"
-                        >
-                          Remove file
-                        </button>
-                      </div>
-                    ) : (
-                      <>
-                        <Upload className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-                        <p className="text-gray-600 mb-2">
-                          Drag & drop your file here or
-                        </p>
-                        <label className="btn btn-secondary cursor-pointer">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-bold text-slate-700 mb-2">Type</label>
+                      <select
+                        value={formData.recordType}
+                        onChange={(e) => setFormData({ ...formData, recordType: e.target.value })}
+                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                      >
+                        {recordTypes.map((type) => (
+                          <option key={type.value} value={type.value}>{type.label}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-slate-700 mb-2">Tags</label>
+                      <input
+                        type="text"
+                        value={formData.tags}
+                        onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
+                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                        placeholder="e.g. urgent, cardio"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Description</label>
+                    <textarea
+                      value={formData.description}
+                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                      rows="3"
+                      className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                      placeholder="Add some notes..."
+                    />
+                  </div>
+
+                  <div className="pt-2">
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Attachment</label>
+                    <div className="border-2 border-dashed border-slate-200 rounded-2xl p-8 text-center hover:bg-slate-50 transition-colors">
+                      {formData.document ? (
+                        <div className="flex flex-col items-center">
+                          <div className="w-16 h-16 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center mb-3">
+                            <File className="w-8 h-8" />
+                          </div>
+                          <p className="font-bold text-slate-900">{formData.document.name}</p>
+                          <p className="text-sm text-slate-500 mt-1">{(formData.document.size / 1024 / 1024).toFixed(2)} MB</p>
+                          <button
+                            type="button"
+                            onClick={() => setFormData({ ...formData, document: null })}
+                            className="text-red-500 text-sm font-bold mt-3 hover:underline"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="w-16 h-16 bg-slate-100 text-slate-400 rounded-xl flex items-center justify-center mx-auto mb-3">
+                            <Upload className="w-8 h-8" />
+                          </div>
+                          <p className="font-medium text-slate-900">Click to upload or drag and drop</p>
+                          <p className="text-sm text-slate-500 mt-1">PDF, JPG, PNG up to 10MB</p>
                           <input
                             type="file"
                             onChange={handleFileChange}
-                            className="hidden"
+                            className="absolute inset-0 opacity-0 cursor-pointer"
                             accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
                           />
-                          Browse Files
-                        </label>
-                        <p className="text-xs text-gray-500 mt-3">
-                          PDF, JPG, PNG, DOC up to 10MB
-                        </p>
-                      </>
-                    )}
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
 
-                <div className="flex justify-end space-x-4">
+                <div className="flex gap-4 pt-4">
                   <button
                     type="button"
                     onClick={() => setShowUploadForm(false)}
-                    className="btn btn-secondary"
-                    disabled={uploading}
+                    className="flex-1 py-3.5 bg-slate-100 text-slate-700 font-bold rounded-xl hover:bg-slate-200 transition-colors"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={uploading}
-                    className="btn btn-primary"
+                    className="flex-1 py-3.5 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-500/30 disabled:opacity-70"
                   >
-                    {uploading ? (
-                      <div className="flex items-center">
-                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
-                        Uploading...
-                      </div>
-                    ) : 'Upload Record'}
+                    {uploading ? 'Uploading...' : 'Save Record'}
                   </button>
                 </div>
               </form>
@@ -283,184 +289,71 @@ const HealthRecords = () => {
         </div>
       )}
 
-      {/* Filters */}
-      <div className="card p-6 mb-6">
-        <div className="flex flex-col md:flex-row md:items-center gap-4">
-          <div className="flex-1 flex items-center gap-4">
-            <div className="flex items-center text-gray-600">
-              <Filter className="w-4 h-4 mr-2" />
-              <span className="text-sm">Filter by type:</span>
-            </div>
-            <select
-              value={filterType}
-              onChange={(e) => setFilterType(e.target.value)}
-              className="input"
-            >
-              <option value="">All Types</option>
-              {recordTypes.map((type) => (
-                <option key={type.value} value={type.value}>{type.label}</option>
-              ))}
-            </select>
-          </div>
-          <button
-            onClick={() => setFilterType('')}
-            className="btn btn-secondary"
-          >
-            Clear Filter
-          </button>
+      {/* Records Grid */}
+      {loading ? (
+        <div className="flex justify-center py-20">
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
         </div>
-      </div>
-
-      {/* Records List */}
-      {records.length === 0 ? (
-        <div className="text-center py-12">
-          <FileText className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">No health records found</h3>
-          <p className="text-gray-600 mb-4">
-            {filterType
-              ? `No ${getRecordTypeLabel(filterType)} records found`
-              : 'Upload your first health record to get started'}
-          </p>
-          <button
-            onClick={() => setShowUploadForm(true)}
-            className="btn btn-primary"
-          >
-            Upload Your First Record
-          </button>
+      ) : records.length === 0 ? (
+        <div className="text-center py-24 bg-white rounded-3xl border border-slate-100 border-dashed">
+          <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6">
+            <FileText className="w-10 h-10 text-slate-300" />
+          </div>
+          <h3 className="text-xl font-bold text-slate-900">No records found</h3>
+          <p className="text-slate-500 mt-2 mb-8">Upload your medical documents to keep them safe.</p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {records.map((record) => {
             const Icon = getFileIcon(record.fileUrl) === 'Image' ? Image : FileText
+            const typeStyle = recordTypes.find(t => t.value === record.recordType) || recordTypes[3]
 
             return (
-              <div key={record._id} className="card p-6">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-start space-x-4">
-                    <div className={`p-3 rounded-lg ${record.recordType === 'prescription' ? 'bg-green-100' :
-                        record.recordType === 'lab_report' ? 'bg-blue-100' :
-                          record.recordType === 'diagnosis' ? 'bg-purple-100' :
-                            'bg-gray-100'
-                      }`}>
-                      <Icon className={`w-6 h-6 ${record.recordType === 'prescription' ? 'text-green-600' :
-                          record.recordType === 'lab_report' ? 'text-blue-600' :
-                            record.recordType === 'diagnosis' ? 'text-purple-600' :
-                              'text-gray-600'
-                        }`} />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-gray-900">{record.title}</h3>
-                      <div className="flex items-center gap-4 mt-2">
-                        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                          {getRecordTypeLabel(record.recordType)}
-                        </span>
-                        <span className="text-sm text-gray-600">
-                          {formatDate(record.date)}
-                        </span>
-                        {record.doctor?.user?.name && (
-                          <span className="text-sm text-gray-600">
-                            By Dr. {record.doctor.user.name}
-                          </span>
-                        )}
-                      </div>
-                      {record.description && (
-                        <p className="text-gray-600 mt-3">{record.description}</p>
-                      )}
-                      {record.tags && record.tags.length > 0 && (
-                        <div className="flex flex-wrap gap-2 mt-3">
-                          {record.tags.map((tag, index) => (
-                            <span
-                              key={index}
-                              className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800"
-                            >
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
+              <div key={record._id} className="group bg-white rounded-2xl border border-slate-100 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-500/5 transition-all p-5 flex flex-col">
+                <div className="flex justify-between items-start mb-4">
+                  <div className={`p-3 rounded-xl ${typeStyle.color.replace('text-', 'bg-opacity-20 text-')}`}>
+                    <Icon className="w-6 h-6" />
                   </div>
-
-                  <div className="flex items-center space-x-2">
+                  <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                     {record.fileUrl && (
-                      <a
-                        href={`http://localhost:3000${record.fileUrl}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                        title="Download"
-                      >
-                        <Download className="w-5 h-5" />
+                      <a href={`http://localhost:3000${record.fileUrl}`} target="_blank" className="p-2 hover:bg-blue-50 text-blue-600 rounded-lg transition-colors">
+                        <Download className="w-4 h-4" />
                       </a>
                     )}
-                    <button
-                      onClick={() => handleDelete(record._id, record.title)}
-                      className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                      title="Delete"
-                    >
-                      <Trash2 className="w-5 h-5" />
+                    <button onClick={() => handleDelete(record._id, record.title)} className="p-2 hover:bg-red-50 text-red-600 rounded-lg transition-colors">
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
+
+                <h3 className="font-bold text-slate-900 text-lg mb-1">{record.title}</h3>
+                <p className="text-slate-500 text-sm line-clamp-2 mb-4 flex-1">{record.description || 'No description provided'}</p>
+
+                <div className="space-y-3 pt-4 border-t border-slate-50">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-slate-400">Date</span>
+                    <span className="font-medium text-slate-700">{formatDate(record.date)}</span>
+                  </div>
+                  {record.doctor?.user?.name && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-slate-400">Doctor</span>
+                      <span className="font-medium text-slate-700">Dr. {record.doctor.user.name}</span>
+                    </div>
+                  )}
+                </div>
+
+                {record.tags && record.tags.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-4">
+                    {record.tags.map((tag, i) => (
+                      <span key={i} className="text-[10px] font-bold uppercase tracking-wider bg-slate-50 text-slate-500 px-2 py-1 rounded-md">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
             )
           })}
-        </div>
-      )}
-
-      {/* Statistics */}
-      {records.length > 0 && (
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="card p-4">
-            <div className="flex items-center">
-              <div className="p-2 bg-blue-100 rounded-lg mr-3">
-                <FileText className="w-5 h-5 text-blue-600" />
-              </div>
-              <div>
-                <p className="text-sm text-gray-600">Total Records</p>
-                <p className="text-xl font-bold text-gray-900">{records.length}</p>
-              </div>
-            </div>
-          </div>
-          <div className="card p-4">
-            <div className="flex items-center">
-              <div className="p-2 bg-green-100 rounded-lg mr-3">
-                <FileText className="w-5 h-5 text-green-600" />
-              </div>
-              <div>
-                <p className="text-sm text-gray-600">Prescriptions</p>
-                <p className="text-xl font-bold text-gray-900">
-                  {records.filter(r => r.recordType === 'prescription').length}
-                </p>
-              </div>
-            </div>
-          </div>
-          <div className="card p-4">
-            <div className="flex items-center">
-              <div className="p-2 bg-blue-100 rounded-lg mr-3">
-                <FileText className="w-5 h-5 text-blue-600" />
-              </div>
-              <div>
-                <p className="text-sm text-gray-600">Lab Reports</p>
-                <p className="text-xl font-bold text-gray-900">
-                  {records.filter(r => r.recordType === 'lab_report').length}
-                </p>
-              </div>
-            </div>
-          </div>
-          <div className="card p-4">
-            <div className="flex items-center">
-              <div className="p-2 bg-purple-100 rounded-lg mr-3">
-                <FileText className="w-5 h-5 text-purple-600" />
-              </div>
-              <div>
-                <p className="text-sm text-gray-600">Diagnoses</p>
-                <p className="text-xl font-bold text-gray-900">
-                  {records.filter(r => r.recordType === 'diagnosis').length}
-                </p>
-              </div>
-            </div>
-          </div>
         </div>
       )}
     </div>

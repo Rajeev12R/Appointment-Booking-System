@@ -21,7 +21,7 @@ const EditDoctor = () => {
       setLoading(true)
       const response = await adminAPI.getDoctors()
       const foundDoctor = response.data.data.find(d => d._id === id)
-      
+
       if (foundDoctor) {
         setDoctor(foundDoctor)
       } else {
@@ -51,24 +51,26 @@ const EditDoctor = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+      <div className="flex items-center justify-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
       </div>
     )
   }
 
   return (
-    <div>
+    <div className="max-w-4xl mx-auto animate-in fade-in duration-500">
       <div className="mb-8">
         <button
           onClick={() => navigate('/admin/doctors')}
-          className="flex items-center text-blue-600 hover:text-blue-700 mb-4"
+          className="group flex items-center text-slate-500 hover:text-slate-900 mb-4 transition-colors font-medium"
         >
-          <ArrowLeft className="w-4 h-4 mr-2" />
+          <div className="bg-white border border-slate-200 p-2 rounded-lg mr-2 group-hover:border-slate-400 transition-colors">
+            <ArrowLeft className="w-4 h-4" />
+          </div>
           Back to Doctors
         </button>
-        <h1 className="text-2xl font-bold text-gray-900">Edit Doctor</h1>
-        <p className="text-gray-600 mt-1">Update doctor information</p>
+        <h1 className="text-3xl font-bold text-slate-900">Edit Profile</h1>
+        <p className="text-slate-500 mt-2">Update information for Dr. {doctor?.user?.name}</p>
       </div>
 
       {doctor ? (
@@ -80,8 +82,8 @@ const EditDoctor = () => {
         />
       ) : (
         <div className="text-center py-12">
-          <Loader className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <p className="text-gray-500 text-lg">Loading doctor details...</p>
+          <Loader className="w-16 h-16 text-slate-400 mx-auto mb-4" />
+          <p className="text-slate-500 text-lg">Loading doctor details...</p>
         </div>
       )}
     </div>

@@ -8,7 +8,8 @@ import {
   Stethoscope,
   CheckCircle,
   XCircle,
-  AlertCircle
+  AlertCircle,
+  Plus
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { formatDate, getStatusColor, getStatusLabel } from '../../utils/helpers'
@@ -45,79 +46,69 @@ const TodayAppointments = () => {
     }
   }
 
-  // Group appointments by status
   const pendingAppointments = appointments.filter(apt => apt.status === 'pending')
   const confirmedAppointments = appointments.filter(apt => apt.status === 'confirmed')
   const completedAppointments = appointments.filter(apt => apt.status === 'completed')
 
-  const renderAppointmentList = (appointments, title, icon) => {
+  const renderAppointmentList = (appointments, title, icon, colorClass) => {
     if (appointments.length === 0) return null
 
     const Icon = icon
 
     return (
-      <div className="mb-8">
+      <div className="mb-8 animate-in slide-in-from-bottom-4 duration-500">
         <div className="flex items-center mb-4">
-          <div className="p-2 bg-blue-100 rounded-lg mr-3">
-            <Icon className="w-5 h-5 text-blue-600" />
+          <div className={`p-2 ${colorClass} bg-opacity-10 rounded-lg mr-3`}>
+            <Icon className={`w-5 h-5 ${colorClass}`} />
           </div>
-          <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
-          <span className="ml-2 text-sm text-gray-600">({appointments.length})</span>
+          <h3 className="text-lg font-bold text-slate-900">{title}</h3>
+          <span className="ml-2 px-2 py-0.5 bg-slate-100 rounded-full text-xs font-bold text-slate-600">{appointments.length}</span>
         </div>
 
-        <div className="space-y-4">
+        <div className="grid gap-4">
           {appointments.map((appointment) => (
-            <div key={appointment._id} className="card p-6">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="flex items-start space-x-4">
-                  <div className="p-3 bg-blue-100 rounded-lg">
-                    <User className="w-6 h-6 text-blue-600" />
+            <div key={appointment._id} className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all group">
+              <div className="flex flex-col md:flex-row justify-between gap-6">
+                <div className="flex gap-4">
+                  <div className="w-14 h-14 rounded-xl bg-slate-50 flex items-center justify-center flex-shrink-0">
+                    {appointment.doctor?.user?.profilePicture ? (
+                      <img src={appointment.doctor.user.profilePicture} className="w-full h-full object-cover rounded-xl" />
+                    ) : (
+                      <span className="text-xl font-bold text-slate-400">{appointment.doctor?.user?.name?.charAt(0)}</span>
+                    )}
                   </div>
+
                   <div>
-                    <h3 className="font-bold text-gray-900">
-                      Dr. {appointment.doctor?.user?.name}
-                    </h3>
-                    <p className="text-blue-600">{appointment.doctor?.specialization}</p>
-                    <div className="flex items-center gap-4 mt-2">
-                      <div className="flex items-center text-gray-600">
-                        <Calendar className="w-4 h-4 mr-2" />
-                        <span className="text-sm">
-                          {formatDate(appointment.date)}
-                        </span>
+                    <h3 className="font-bold text-lg text-slate-900">Dr. {appointment.doctor?.user?.name}</h3>
+                    <p className="text-blue-600 font-medium">{appointment.doctor?.specialization}</p>
+
+                    <div className="flex flex-wrap gap-4 mt-3 text-sm text-slate-500">
+                      <div className="flex items-center gap-1.5 text-slate-900 font-medium">
+                        <Clock className="w-4 h-4 text-blue-500" />
+                        {appointment.timeSlot}
                       </div>
-                      <div className="flex items-center text-gray-600">
-                        <Clock className="w-4 h-4 mr-2" />
-                        <span className="text-sm">{appointment.timeSlot}</span>
-                      </div>
-                      <div className="flex items-center text-gray-600">
-                        <Stethoscope className="w-4 h-4 mr-2" />
-                        <span className="text-sm">₹{appointment.doctor?.consultationFee}</span>
+                      <div className="flex items-center gap-1.5">
+                        <Stethoscope className="w-4 h-4" />
+                        ₹{appointment.doctor?.consultationFee}
                       </div>
                     </div>
-                    <p className="text-gray-600 mt-3">{appointment.symptoms}</p>
                   </div>
                 </div>
 
-                <div className="flex flex-col items-end gap-3">
-                  <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(appointment.status)}`}>
-                    {getStatusLabel(appointment.status)}
-                  </span>
-
-                  {appointment.diagnosis && (
-                    <div className="text-right">
-                      <p className="text-sm font-medium text-gray-900">Diagnosis:</p>
-                      <p className="text-sm text-gray-600">{appointment.diagnosis}</p>
-                    </div>
-                  )}
-
+                <div className="flex flex-col items-end justify-between">
                   {['pending', 'confirmed'].includes(appointment.status) && (
                     <button
                       onClick={() => handleCancel(appointment._id)}
-                      className="btn btn-danger text-sm flex items-center gap-2"
+                      className="px-4 py-2 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
                     >
                       <XCircle className="w-4 h-4" />
-                      Cancel Appointment
+                      Cancel
                     </button>
+                  )}
+                  {appointment.diagnosis && (
+                    <div className="mt-2 text-right">
+                      <span className="text-xs font-bold text-green-600 bg-green-50 px-2 py-1 rounded">Diagnosis Available</span>
+                    </div>
                   )}
                 </div>
               </div>
@@ -130,79 +121,79 @@ const TodayAppointments = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+      <div className="flex items-center justify-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
       </div>
     )
   }
 
   return (
-    <div>
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">Today's Appointments</h1>
-        <p className="text-gray-600 mt-1">Your appointments for today ({new Date().toLocaleDateString()})</p>
+    <div className="max-w-5xl mx-auto space-y-8">
+      <div className="flex justify-between items-end">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-900">Today's Schedule</h1>
+          <p className="text-slate-500 mt-2">{new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+        </div>
+        <Link to="/book-appointment" className="hidden md:flex items-center px-4 py-2 bg-slate-900 text-white rounded-xl font-medium hover:bg-slate-800 transition-colors shadow-lg shadow-slate-900/10">
+          <Plus className="w-4 h-4 mr-2" />
+          Book New
+        </Link>
       </div>
 
       {appointments.length === 0 ? (
-        <div className="text-center py-12">
-          <Calendar className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">No appointments today</h3>
-          <p className="text-gray-600 mb-6">You have no appointments scheduled for today.</p>
-          <Link to="/book-appointment" className="btn btn-primary">
-            Book an Appointment
+        <div className="text-center py-24 bg-white rounded-3xl border border-slate-100 border-dashed">
+          <div className="w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-6">
+            <Calendar className="w-10 h-10 text-blue-500" />
+          </div>
+          <h3 className="text-2xl font-bold text-slate-900 mb-2">No appointments today</h3>
+          <p className="text-slate-500 mb-8 max-w-sm mx-auto">Your schedule is clear. Take a break or book an appointment if you need one.</p>
+          <Link to="/book-appointment" className="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition-colors hover:shadow-lg hover:shadow-blue-500/30">
+            Book Appointment
           </Link>
         </div>
       ) : (
         <>
-          {/* Summary Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <div className="card p-6">
-              <div className="flex items-center justify-between">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+              <div className="flex justify-between items-start">
                 <div>
-                  <p className="text-sm text-gray-600">Pending</p>
-                  <p className="text-3xl font-bold text-gray-900 mt-2">
-                    {pendingAppointments.length}
-                  </p>
+                  <p className="text-sm font-medium text-slate-500">Pending</p>
+                  <h3 className="text-3xl font-bold text-slate-900 mt-2">{pendingAppointments.length}</h3>
                 </div>
-                <div className="p-3 bg-yellow-100 rounded-lg">
-                  <AlertCircle className="w-6 h-6 text-yellow-600" />
+                <div className="p-3 bg-amber-50 text-amber-600 rounded-xl">
+                  <AlertCircle className="w-6 h-6" />
                 </div>
               </div>
             </div>
-
-            <div className="card p-6">
-              <div className="flex items-center justify-between">
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+              <div className="flex justify-between items-start">
                 <div>
-                  <p className="text-sm text-gray-600">Confirmed</p>
-                  <p className="text-3xl font-bold text-gray-900 mt-2">
-                    {confirmedAppointments.length}
-                  </p>
+                  <p className="text-sm font-medium text-slate-500">Confirmed</p>
+                  <h3 className="text-3xl font-bold text-slate-900 mt-2">{confirmedAppointments.length}</h3>
                 </div>
-                <div className="p-3 bg-green-100 rounded-lg">
-                  <CheckCircle className="w-6 h-6 text-green-600" />
+                <div className="p-3 bg-green-50 text-green-600 rounded-xl">
+                  <CheckCircle className="w-6 h-6" />
                 </div>
               </div>
             </div>
-
-            <div className="card p-6">
-              <div className="flex items-center justify-between">
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+              <div className="flex justify-between items-start">
                 <div>
-                  <p className="text-sm text-gray-600">Completed</p>
-                  <p className="text-3xl font-bold text-gray-900 mt-2">
-                    {completedAppointments.length}
-                  </p>
+                  <p className="text-sm font-medium text-slate-500">Completed</p>
+                  <h3 className="text-3xl font-bold text-slate-900 mt-2">{completedAppointments.length}</h3>
                 </div>
-                <div className="p-3 bg-blue-100 rounded-lg">
-                  <CheckCircle className="w-6 h-6 text-blue-600" />
+                <div className="p-3 bg-blue-50 text-blue-600 rounded-xl">
+                  <CheckCircle className="w-6 h-6" />
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Appointment Lists */}
-          {renderAppointmentList(confirmedAppointments, 'Confirmed Appointments', CheckCircle)}
-          {renderAppointmentList(pendingAppointments, 'Pending Appointments', AlertCircle)}
-          {renderAppointmentList(completedAppointments, 'Completed Appointments', CheckCircle)}
+          <div className="space-y-2">
+            {renderAppointmentList(confirmedAppointments, 'Confirmed', CheckCircle, 'text-green-600')}
+            {renderAppointmentList(pendingAppointments, 'Pending Confirmation', AlertCircle, 'text-amber-600')}
+            {renderAppointmentList(completedAppointments, 'Completed', CheckCircle, 'text-blue-600')}
+          </div>
         </>
       )}
     </div>

@@ -8,7 +8,9 @@ import {
   User,
   Phone,
   Mail,
-  Clock
+  Clock,
+  Search,
+  ArrowRight
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { formatDate, calculateAge } from '../../utils/helpers'
@@ -19,6 +21,7 @@ const PatientRecords = () => {
   const [healthRecords, setHealthRecords] = useState([])
   const [loading, setLoading] = useState(true)
   const [recordsLoading, setRecordsLoading] = useState(false)
+  const [searchTerm, setSearchTerm] = useState('')
 
   useEffect(() => {
     fetchPatients()
@@ -53,223 +56,163 @@ const PatientRecords = () => {
     fetchPatientRecords(patient._id)
   }
 
+  const filteredPatients = patients.filter(p =>
+    p.name.toLowerCase().includes(searchTerm.toLowerCase())
+  )
+
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+      <div className="flex items-center justify-center h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
       </div>
     )
   }
 
   return (
-    <div>
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">Patient Records</h1>
-        <p className="text-gray-600 mt-1">View health records of diagnosed patients</p>
+    <div className="h-[calc(100vh-140px)] animate-in fade-in duration-500">
+      <div className="mb-6 flex justify-between items-center">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Patient Records</h1>
+          <p className="text-slate-500">Access medical history and details</p>
+        </div>
+        {selectedPatient && (
+          <button onClick={() => setSelectedPatient(null)} className="lg:hidden text-sm font-bold text-blue-600">
+            Back to list
+          </button>
+        )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Patients List */}
-        <div className="lg:col-span-1">
-          <div className="card p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-6">Diagnosed Patients</h2>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-full">
+        {/* Left Column: Patient List */}
+        <div className={`lg:col-span-4 flex flex-col bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden ${selectedPatient ? 'hidden lg:flex' : 'flex'}`}>
+          {/* Search Header */}
+          <div className="p-4 border-b border-slate-100">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Search patients..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-sm font-medium"
+              />
+            </div>
+          </div>
 
-            {patients.length === 0 ? (
-              <div className="text-center py-8">
-                <Users className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                <p className="text-gray-500">No patients diagnosed yet</p>
+          {/* List */}
+          <div className="flex-1 overflow-y-auto p-2 space-y-2">
+            {filteredPatients.length === 0 ? (
+              <div className="text-center py-10">
+                <Users className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+                <p className="text-slate-500 text-sm">No patients found</p>
               </div>
             ) : (
-              <div className="space-y-4">
-                {patients.map((patient) => (
+              filteredPatients.map(patient => (
                 <button
                   key={patient._id}
                   onClick={() => handleSelectPatient(patient)}
-                  className={`w-full p-4 border rounded-lg text-left transition-colors ${selectedPatient?._id === patient._id
-                    ? 'border-blue-500 bg-blue-50'
-                    : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+                  className={`w-full p-4 rounded-2xl flex items-center gap-4 transition-all ${selectedPatient?._id === patient._id
+                      ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/30'
+                      : 'hover:bg-slate-50 text-slate-900'
                     }`}
                 >
-                  <div className="flex items-center space-x-3">
-                    <div className="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center">
-                      {patient.profilePicture ? (
-                        <img
-                          src={
-                            patient.profilePicture.startsWith('/uploads')
-                              ? `http://localhost:3000${patient.profilePicture}`
-                              : patient.profilePicture
-                          }
-                          alt={patient.name}
-                          className="w-full h-full rounded-full object-cover"
-                        />
-                      ) : (
-                        <span className="font-bold text-gray-600">
-                          {patient.name?.charAt(0).toUpperCase()}
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="font-medium text-gray-900">{patient.name}</h3>
-                      <div className="flex items-center text-sm text-gray-600 mt-1">
-                        <Calendar className="w-3 h-3 mr-1" />
-                        <span>Last visit: {formatDate(patient.lastVisit)}</span>
-                      </div>
-                      {patient.lastDiagnosis && (
-                        <p className="text-sm text-gray-500 mt-2 line-clamp-2">
-                          {patient.lastDiagnosis}
-                        </p>
-                      )}
-                      {patient.lastPrescription && (
-                        <p className="text-sm text-gray-500 mt-2 line-clamp-2">
-                          {patient.lastPrescription}
-                        </p>
-                      )}
-                    </div>
+                  <div className={`w-12 h-12 rounded-xl flex-shrink-0 flex items-center justify-center overflow-hidden ${selectedPatient?._id === patient._id ? 'bg-white/20' : 'bg-slate-100'
+                    }`}>
+                    {patient.profilePicture ? (
+                      <img src={patient.profilePicture} className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="font-bold">{patient.name.charAt(0)}</span>
+                    )}
                   </div>
+                  <div className="text-left flex-1 min-w-0">
+                    <h3 className="font-bold truncate">{patient.name}</h3>
+                    <p className={`text-xs truncate ${selectedPatient?._id === patient._id ? 'text-blue-100' : 'text-slate-500'}`}>
+                      Last visit: {formatDate(patient.lastVisit)}
+                    </p>
+                  </div>
+                  {selectedPatient?._id === patient._id && <ArrowRight className="w-4 h-4" />}
                 </button>
-                ))}
-              </div>
+              ))
             )}
           </div>
         </div>
 
-        {/* Patient Details & Records */}
-        <div className="lg:col-span-2">
+        {/* Right Column: Details */}
+        <div className={`lg:col-span-8 flex flex-col bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden ${!selectedPatient ? 'hidden lg:flex' : 'flex'}`}>
           {selectedPatient ? (
-            <>
-              {/* Patient Info */}
-              <div className="card p-6 mb-6">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-start space-x-4">
-                    <div className="w-20 h-20 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
-                      {selectedPatient.profilePicture ? (
-                        <img
-                          src={
-                            selectedPatient.profilePicture.startsWith('/uploads')
-                              ? `http://localhost:3000${selectedPatient.profilePicture}`
-                              : selectedPatient.profilePicture
-                          }
-                          alt={selectedPatient.name}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <span className="text-2xl font-bold text-gray-600">
-                          {selectedPatient.name?.charAt(0).toUpperCase()}
-                        </span>
-                      )}
-                    </div>
-                    <div>
-                      <h2 className="text-xl font-bold text-gray-900">{selectedPatient.name}</h2>
-                      <div className="grid grid-cols-2 gap-4 mt-4">
-                        <div className="flex items-center text-gray-600">
-                          <Mail className="w-4 h-4 mr-2 flex-shrink-0" />
-                          <span className="text-sm">{selectedPatient.email}</span>
-                        </div>
-                        <div className="flex items-center text-gray-600">
-                          <Phone className="w-4 h-4 mr-2 flex-shrink-0" />
-                          <span className="text-sm">{selectedPatient.phone}</span>
-                        </div>
-                        {selectedPatient.dateOfBirth && (
-                          <div className="flex items-center text-gray-600">
-                            <User className="w-4 h-4 mr-2 flex-shrink-0" />
-                            <span className="text-sm">
-                              {calculateAge(selectedPatient.dateOfBirth)} years
-                            </span>
-                          </div>
-                        )}
-                        {selectedPatient.lastVisit && (
-                          <div className="flex items-center text-gray-600">
-                            <Clock className="w-4 h-4 mr-2 flex-shrink-0" />
-                            <span className="text-sm">
-                              Last visit: {formatDate(selectedPatient.lastVisit)}
-                            </span>
-                          </div>
-                        )}
+            <div className="flex flex-col h-full">
+              {/* Header Info */}
+              <div className="p-8 border-b border-slate-100 bg-slate-50/50">
+                <div className="flex items-center gap-6">
+                  <div className="w-24 h-24 rounded-full bg-slate-200 overflow-hidden shadow-inner border-4 border-white">
+                    {selectedPatient.profilePicture ? (
+                      <img src={selectedPatient.profilePicture} className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-blue-600 text-white text-3xl font-bold">
+                        {selectedPatient.name.charAt(0)}
                       </div>
+                    )}
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-bold text-slate-900">{selectedPatient.name}</h2>
+                    <div className="flex flex-wrap gap-4 mt-2 text-sm text-slate-600">
+                      <span className="flex items-center gap-2"><Mail className="w-4 h-4" /> {selectedPatient.email}</span>
+                      <span className="flex items-center gap-2"><Phone className="w-4 h-4" /> {selectedPatient.phone}</span>
+                      {selectedPatient.dateOfBirth && (
+                        <span className="flex items-center gap-2"><User className="w-4 h-4" /> {calculateAge(selectedPatient.dateOfBirth)} yrs</span>
+                      )}
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Health Records */}
-              <div className="card p-6">
+              {/* Records Feed */}
+              <div className="flex-1 overflow-y-auto p-8">
                 <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-lg font-semibold text-gray-900">Health Records</h2>
-                  <span className="text-sm text-gray-600">
-                    {healthRecords.length} records found
-                  </span>
+                  <h3 className="font-bold text-lg text-slate-900">Medical History</h3>
+                  <span className="bg-slate-100 text-slate-600 px-3 py-1 rounded-full text-xs font-bold">{healthRecords.length} Records</span>
                 </div>
 
                 {recordsLoading ? (
-                  <div className="flex items-center justify-center h-32">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-                  </div>
+                  <div className="flex justify-center py-10"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div></div>
                 ) : healthRecords.length === 0 ? (
-                  <div className="text-center py-8">
-                    <FileText className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-500">No health records found</p>
+                  <div className="text-center py-12 border-2 border-dashed border-slate-100 rounded-3xl">
+                    <FileText className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+                    <p className="text-slate-500">No records found for this patient.</p>
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {healthRecords.map((record) => (
-                      <div key={record._id} className="border border-gray-200 rounded-lg p-4 hover:border-gray-300 transition-colors">
-                        <div className="flex items-start justify-between">
-                          <div>
-                            <h3 className="font-medium text-gray-900">{record.title}</h3>
-                            <div className="flex items-center mt-2 space-x-4">
-                              <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                                <FileText className="w-3 h-3 mr-1" />
-                                {record.recordType}
-                              </span>
-                              <span className="text-sm text-gray-600">
-                                {formatDate(record.date)}
-                              </span>
-                              {record.doctor?.user?.name && (
-                                <span className="text-sm text-gray-600">
-                                  By Dr. {record.doctor.user.name}
-                                </span>
-                              )}
-                            </div>
-                            {record.description && (
-                              <p className="text-gray-600 mt-3">{record.description}</p>
-                            )}
+                    {healthRecords.map(record => (
+                      <div key={record._id} className="relative pl-8 pb-8 border-l-2 border-slate-100 last:pb-0 last:border-l-0">
+                        <div className="absolute -left-[9px] top-0 w-4 h-4 rounded-full bg-blue-600 ring-4 ring-white"></div>
+                        <div className="bg-white border border-slate-100 rounded-2xl p-5 hover:shadow-md transition-shadow">
+                          <div className="flex justify-between items-start mb-2">
+                            <h4 className="font-bold text-slate-900">{record.title}</h4>
+                            <span className="text-xs font-medium text-slate-500 bg-slate-50 px-2 py-1 rounded-lg">{formatDate(record.date)}</span>
                           </div>
+                          <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-600 px-2 py-1 rounded-md mb-3">
+                            {record.recordType}
+                          </span>
+                          {record.description && <p className="text-slate-600 text-sm mb-3">{record.description}</p>}
                           {record.fileUrl && (
-                            <a
-                              href={`http://localhost:3000${record.fileUrl}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="btn btn-secondary text-sm"
-                            >
-                              View Document
+                            <a href={`http://localhost:3000${record.fileUrl}`} target="_blank" className="inline-flex items-center gap-2 text-sm font-bold text-blue-600 hover:underline">
+                              <FileText className="w-4 h-4" /> View Attachment
                             </a>
                           )}
                         </div>
-                        {record.tags && record.tags.length > 0 && (
-                          <div className="flex flex-wrap gap-2 mt-4">
-                            {record.tags.map((tag, index) => (
-                              <span
-                                key={index}
-                                className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800"
-                              >
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
-                        )}
                       </div>
                     ))}
                   </div>
                 )}
               </div>
-            </>
+            </div>
           ) : (
-            <div className="card p-6 text-center">
-              <Stethoscope className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Select a Patient</h3>
-              <p className="text-gray-600">
-                Choose a patient from the list to view their health records
-              </p>
+            <div className="flex flex-col items-center justify-center h-full text-center p-8">
+              <div className="w-24 h-24 bg-slate-50 rounded-full flex items-center justify-center mb-6">
+                <Users className="w-10 h-10 text-slate-300" />
+              </div>
+              <h2 className="text-xl font-bold text-slate-900">Select a Patient</h2>
+              <p className="text-slate-500 mt-2 max-w-sm">Choose a patient from the list on the left to view their detailed medical history and records.</p>
             </div>
           )}
         </div>

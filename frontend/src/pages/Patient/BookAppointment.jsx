@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { patientAPI, appointmentAPI } from '../../services/api'
-import { Calendar, Clock, AlertCircle } from 'lucide-react'
+import { Calendar, Clock, AlertCircle, Check, ArrowRight } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 const BookAppointment = () => {
@@ -62,6 +62,10 @@ const BookAppointment = () => {
     setFormData(prev => ({ ...prev, [name]: value }))
   }
 
+  const handleTimeSlotSelect = (slot) => {
+    setFormData(prev => ({ ...prev, timeSlot: slot }))
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
 
@@ -83,235 +87,222 @@ const BookAppointment = () => {
   }
 
   return (
-    <div>
+    <div className="max-w-7xl mx-auto animate-in fade-in duration-500">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">Book Appointment</h1>
-        <p className="text-gray-600 mt-1">Schedule a consultation with a doctor</p>
+        <h1 className="text-3xl font-bold text-slate-900">Book Appointment</h1>
+        <p className="text-slate-500 mt-2">Complete the form below to schedule your visit</p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2">
-          <div className="card p-6">
-            <form onSubmit={handleSubmit} className="space-y-6">
-              {/* Doctor Selection */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Select Doctor *
-                </label>
-                {fetchingDoctors ? (
-                  <div className="flex items-center justify-center h-32">
-                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {doctors.map((doctor) => (
+      <div className="flex flex-col lg:flex-row gap-8">
+        {/* Main Booking Form */}
+        <div className="flex-1">
+          <form onSubmit={handleSubmit} className="space-y-8">
+
+            {/* 1. Doctor Selection */}
+            <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+              <h2 className="text-lg font-bold text-slate-900 mb-6 flex items-center">
+                <span className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mr-3 text-sm">1</span>
+                Select Specialist
+              </h2>
+
+              {fetchingDoctors ? (
+                <div className="flex items-center justify-center h-32">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {doctors.map((doctor) => (
+                    <div
+                      key={doctor._id}
+                      onClick={() => handleDoctorSelect(doctor)}
+                      className={`cursor-pointer p-4 border rounded-2xl transition-all ${selectedDoctor?._id === doctor._id
+                        ? 'border-blue-500 bg-blue-50 ring-1 ring-blue-500'
+                        : 'border-slate-200 hover:border-blue-200 hover:bg-slate-50'
+                        }`}
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-xl bg-slate-200 overflow-hidden">
+                          {doctor.user?.profilePicture ? (
+                            <img
+                              src={doctor.user.profilePicture.startsWith('/uploads')
+                                ? `http://localhost:3000${doctor.user.profilePicture}`
+                                : doctor.user.profilePicture
+                              }
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center font-bold text-slate-500">
+                              {doctor.user?.name?.charAt(0)}
+                            </div>
+                          )}
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-slate-900">{doctor.user?.name}</h4>
+                          <p className="text-sm text-blue-600 font-medium">{doctor.specialization}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* 2. Schedule */}
+            <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+              <h2 className="text-lg font-bold text-slate-900 mb-6 flex items-center">
+                <span className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mr-3 text-sm">2</span>
+                Choose Date & Time
+              </h2>
+
+              <div className="space-y-6">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-2">Select Date</label>
+                  <input
+                    type="date"
+                    name="date"
+                    value={formData.date}
+                    onChange={handleChange}
+                    min={new Date().toISOString().split('T')[0]}
+                    className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-3">Available Slots</label>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {timeSlots.map((slot) => (
                       <button
-                        key={doctor._id}
+                        key={slot}
                         type="button"
-                        onClick={() => handleDoctorSelect(doctor)}
-                        className={`p-4 border rounded-lg text-left transition-colors ${selectedDoctor?._id === doctor._id
-                          ? 'border-blue-500 bg-blue-50'
-                          : 'border-gray-200 hover:border-gray-300'
+                        onClick={() => handleTimeSlotSelect(slot)}
+                        className={`py-2 px-3 rounded-xl text-sm font-medium transition-all ${formData.timeSlot === slot
+                          ? 'bg-slate-900 text-white shadow-lg shadow-slate-900/20 transform scale-105'
+                          : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
                           }`}
                       >
-                        <div className="flex items-center space-x-3">
-                          <div className="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
-                            {doctor.user?.profilePicture ? (
-                              <img
-                                src={doctor.user.profilePicture}
-                                alt={doctor.user.name}
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <span className="font-bold text-gray-600">
-                                {doctor.user?.name?.charAt(0).toUpperCase()}
-                              </span>
-                            )}
-                          </div>
-                          <div>
-                            <h4 className="font-medium text-gray-900">
-                              {doctor.user?.name}
-                            </h4>
-                            <p className="text-sm text-blue-600">{doctor.specialization}</p>
-                            <p className="text-sm text-gray-600">
-                              ₹{doctor.consultationFee} • {doctor.experience} yrs exp
-                            </p>
-                          </div>
-                        </div>
+                        {slot}
                       </button>
                     ))}
                   </div>
-                )}
-              </div>
-
-              {/* Date and Time */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Appointment Date *
-                  </label>
-                  <div className="relative">
-                    <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    <input
-                      type="date"
-                      name="date"
-                      value={formData.date}
-                      onChange={handleChange}
-                      min={new Date().toISOString().split('T')[0]}
-                      className="input pl-10"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Time Slot *
-                  </label>
-                  <div className="relative">
-                    <Clock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-                    <select
-                      name="timeSlot"
-                      value={formData.timeSlot}
-                      onChange={handleChange}
-                      className="input pl-10"
-                      required
-                    >
-                      <option value="">Select time slot</option>
-                      {timeSlots.map((slot) => (
-                        <option key={slot} value={slot}>{slot}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              {/* Symptoms */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Symptoms / Reason for Visit *
-                </label>
-                <textarea
-                  name="symptoms"
-                  value={formData.symptoms}
-                  onChange={handleChange}
-                  rows="4"
-                  className="input"
-                  placeholder="Describe your symptoms in detail..."
-                  required
-                />
-              </div>
-
-              {/* Notes */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Additional Notes
-                </label>
-                <textarea
-                  name="notes"
-                  value={formData.notes}
-                  onChange={handleChange}
-                  rows="3"
-                  className="input"
-                  placeholder="Any additional information..."
-                />
-              </div>
-
-              <div className="flex justify-end">
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="btn btn-primary px-8"
-                >
-                  {loading ? 'Booking...' : 'Book Appointment'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-
-        {/* Selected Doctor Info */}
-        <div>
-          {selectedDoctor && (
-            <div className="card p-6 sticky top-6">
-              <div className="text-center mb-6">
-                <div className="w-24 h-24 rounded-full bg-gray-200 flex items-center justify-center mx-auto mb-4 overflow-hidden">
-                  {selectedDoctor.user?.profilePicture ? (
-                    <img
-                      src={selectedDoctor.user.profilePicture}
-                      alt={selectedDoctor.user.name}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <span className="text-2xl font-bold text-gray-600">
-                      {selectedDoctor.user?.name?.charAt(0).toUpperCase()}
-                    </span>
-                  )}
-                </div>
-                <h3 className="font-bold text-gray-900 text-lg">
-                  {selectedDoctor.user?.name}
-                </h3>
-                <p className="text-blue-600 font-medium">{selectedDoctor.specialization}</p>
-              </div>
-
-              <div className="space-y-4">
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Experience:</span>
-                  <span className="font-medium">{selectedDoctor.experience} years</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Consultation Fee:</span>
-                  <span className="font-medium">₹{selectedDoctor.consultationFee}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Rating:</span>
-                  <span className="font-medium">
-                    {selectedDoctor.rating.toFixed(1)}/5
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Status:</span>
-                  <span className={`font-medium ${selectedDoctor.isAvailable
-                    ? 'text-green-600'
-                    : 'text-red-600'
-                    }`}>
-                    {selectedDoctor.isAvailable ? 'Available' : 'Not Available'}
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-6 pt-6 border-t border-gray-200">
-                <h4 className="font-medium text-gray-900 mb-3">Availability</h4>
-                <div className="grid grid-cols-7 gap-2">
-                  {[
-                    { label: 'Mon', key: 'monday' },
-                    { label: 'Tue', key: 'tuesday' },
-                    { label: 'Wed', key: 'wednesday' },
-                    { label: 'Thu', key: 'thursday' },
-                    { label: 'Fri', key: 'friday' },
-                    { label: 'Sat', key: 'saturday' },
-                    { label: 'Sun', key: 'sunday' },
-                  ].map(({ label, key }) => {
-                    const isAvailable = selectedDoctor.availability?.[key]
-                    return (
-                      <div
-                        key={key}
-                        className={`text-center p-2 rounded ${isAvailable
-                          ? 'bg-green-100 text-green-800'
-                          : 'bg-gray-100 text-gray-600'
-                          }`}
-                      >
-                        <div className="text-xs font-medium">{label}</div>
-                        <div className="text-xs">
-                          {isAvailable ? '✓' : '✗'}
-                        </div>
-                      </div>
-                    )
-                  })}
                 </div>
               </div>
             </div>
-          )}
+
+            {/* 3. Details */}
+            <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
+              <h2 className="text-lg font-bold text-slate-900 mb-6 flex items-center">
+                <span className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mr-3 text-sm">3</span>
+                Visit Details
+              </h2>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-2">Symptoms</label>
+                  <textarea
+                    name="symptoms"
+                    value={formData.symptoms}
+                    onChange={handleChange}
+                    rows="3"
+                    className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    placeholder="Describe your symptoms..."
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-2">Notes (Optional)</label>
+                  <textarea
+                    name="notes"
+                    value={formData.notes}
+                    onChange={handleChange}
+                    rows="2"
+                    className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    placeholder="Any other details..."
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-4">
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-4 bg-blue-600 text-white rounded-xl font-bold text-lg shadow-xl shadow-blue-500/30 hover:bg-blue-700 transition-all hover:-translate-y-1 disabled:opacity-70 flex items-center justify-center"
+              >
+                {loading ? (
+                  <div className="flex items-center gap-2">
+                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    Processing...
+                  </div>
+                ) : (
+                  <>
+                    Confirm Booking <ArrowRight className="ml-2 w-5 h-5" />
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        {/* Sidebar Summary */}
+        <div className="lg:w-96">
+          <div className="sticky top-24 space-y-6">
+            <div className="bg-slate-900 text-white p-6 rounded-3xl shadow-xl">
+              <h3 className="text-lg font-bold mb-6">Booking Summary</h3>
+
+              {selectedDoctor ? (
+                <div className="space-y-6">
+                  <div className="flex items-center gap-4 pb-6 border-b border-white/10">
+                    <div className="w-16 h-16 rounded-2xl bg-white/10 overflow-hidden">
+                      {selectedDoctor.user?.profilePicture ? (
+                        <img
+                          src={selectedDoctor.user.profilePicture.startsWith('/uploads')
+                            ? `http://localhost:3000${selectedDoctor.user.profilePicture}`
+                            : selectedDoctor.user.profilePicture
+                          }
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center font-bold text-white/50">
+                          {selectedDoctor.user?.name?.charAt(0)}
+                        </div>
+                      )}
+                    </div>
+                    <div>
+                      <p className="text-white font-bold text-lg">{selectedDoctor.user?.name}</p>
+                      <p className="text-blue-200">{selectedDoctor.specialization}</p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Date</span>
+                      <span className="font-medium">{formData.date || 'Not selected'}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Time</span>
+                      <span className="font-medium">{formData.timeSlot || 'Not selected'}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Fee</span>
+                      <span className="font-medium">₹{selectedDoctor.consultationFee}</span>
+                    </div>
+                  </div>
+
+                  <div className="pt-6 border-t border-white/10 mt-auto">
+                    <div className="flex justify-between items-end">
+                      <span className="text-slate-400">Total</span>
+                      <span className="text-2xl font-bold pb-1">₹{selectedDoctor.consultationFee}</span>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="text-center py-8 text-slate-400">
+                  <p>Select a doctor to see summary</p>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </div>

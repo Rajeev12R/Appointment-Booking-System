@@ -23,17 +23,19 @@ const AddDoctor = () => {
   }
 
   return (
-    <div>
+    <div className="max-w-4xl mx-auto animate-in fade-in duration-500">
       <div className="mb-8">
         <button
           onClick={() => navigate('/admin/doctors')}
-          className="flex items-center text-blue-600 hover:text-blue-700 mb-4"
+          className="group flex items-center text-slate-500 hover:text-slate-900 mb-4 transition-colors font-medium"
         >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Doctors
+          <div className="bg-white border border-slate-200 p-2 rounded-lg mr-2 group-hover:border-slate-400 transition-colors">
+            <ArrowLeft className="w-4 h-4" />
+          </div>
+          Back to Doctors Checklist
         </button>
-        <h1 className="text-2xl font-bold text-gray-900">Add New Doctor</h1>
-        <p className="text-gray-600 mt-1">Register a new doctor to the system</p>
+        <h1 className="text-3xl font-bold text-slate-900">Add New Doctor</h1>
+        <p className="text-slate-500 mt-2">Onboard a new medical specialist to the platform</p>
       </div>
 
       <DoctorForm

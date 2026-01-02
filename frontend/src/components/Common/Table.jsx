@@ -1,8 +1,8 @@
 import React from 'react'
-import { 
-  ChevronLeft, 
-  ChevronRight, 
-  ChevronsLeft, 
+import {
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
   ChevronsRight,
   Filter,
   ArrowUp,
@@ -41,12 +41,12 @@ const Table = ({
   // Handle sort click
   const handleSort = (field, sortable) => {
     if (!sortable || !onSort) return
-    
+
     let newDirection = 'asc'
     if (sortField === field) {
       newDirection = sortDirection === 'asc' ? 'desc' : 'asc'
     }
-    
+
     onSort(field, newDirection)
   }
 
@@ -74,13 +74,13 @@ const Table = ({
   // Render sort icon
   const renderSortIcon = (field, sortable) => {
     if (!sortable) return null
-    
+
     if (sortField === field) {
-      return sortDirection === 'asc' 
+      return sortDirection === 'asc'
         ? <ArrowUp className="w-3 h-3 ml-1" />
         : <ArrowDown className="w-3 h-3 ml-1" />
     }
-    
+
     return <ArrowUp className="w-3 h-3 ml-1 opacity-30" />
   }
 
@@ -94,10 +94,10 @@ const Table = ({
   // Render loading state
   if (loading) {
     return (
-      <div className="card p-8">
+      <div className={`bg-white rounded-3xl p-8 border border-slate-100 shadow-sm ${className}`}>
         <div className="flex flex-col items-center justify-center py-12">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mb-4"></div>
-          <p className="text-gray-600">Loading data...</p>
+          <p className="text-slate-500 font-medium">Loading data...</p>
         </div>
       </div>
     )
@@ -106,37 +106,35 @@ const Table = ({
   // Render empty state
   if (!loading && data.length === 0) {
     return (
-      <div className="card p-8">
+      <div className={`bg-white rounded-3xl p-8 border border-slate-100 shadow-sm ${className}`}>
         <div className="text-center py-12">
-          <div className="text-gray-400 mb-4">
-            <svg className="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
+          <div className="bg-slate-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+            <Filter className="w-8 h-8 text-slate-300" />
           </div>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No Data Available</h3>
-          <p className="text-gray-600">{emptyMessage}</p>
+          <h3 className="text-lg font-bold text-slate-900 mb-2">No Data Available</h3>
+          <p className="text-slate-500">{emptyMessage}</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className={`${bordered ? 'card' : ''} overflow-hidden ${className}`}>
+    <div className={`bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden ${className}`}>
       {/* Filters */}
       {showFilters && (
-        <div className="p-4 bg-gray-50 border-b border-gray-200">
+        <div className="p-4 bg-slate-50/50 border-b border-slate-100">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {columns.map((column) => (
               column.filterable && (
                 <div key={column.key} className="space-y-1">
-                  <label className="block text-xs font-medium text-gray-700">
+                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider">
                     {column.title}
                   </label>
                   {column.filterType === 'select' ? (
                     <select
                       value={filters[column.key] || ''}
                       onChange={(e) => handleFilterChange(column.key, e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-medium appearance-none"
                     >
                       <option value="">All</option>
                       {column.filterOptions?.map((option) => (
@@ -151,7 +149,7 @@ const Table = ({
                       placeholder={`Filter by ${column.title.toLowerCase()}...`}
                       value={filters[column.key] || ''}
                       onChange={(e) => handleFilterChange(column.key, e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-medium"
                     />
                   )}
                 </div>
@@ -163,12 +161,12 @@ const Table = ({
 
       {/* Table */}
       <div className="overflow-x-auto">
-        <table className={`min-w-full divide-y divide-gray-200 ${compact ? 'text-sm' : ''}`}>
-          <thead className="bg-gray-50">
+        <table className={`min-w-full divide-y divide-slate-100 ${compact ? 'text-sm' : ''}`}>
+          <thead className="bg-slate-50/80">
             <tr>
               {/* Checkbox column */}
               {showCheckboxes && (
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-10">
+                <th scope="col" className="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider w-10">
                   <input
                     type="checkbox"
                     checked={selectedRows.length === data.length && data.length > 0}
@@ -183,12 +181,11 @@ const Table = ({
                 <th
                   key={column.key}
                   scope="col"
-                  className={`px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider ${column.className || ''} ${
-                    column.sortable ? 'cursor-pointer hover:bg-gray-100' : ''
-                  }`}
+                  className={`px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider ${column.className || ''} ${column.sortable ? 'cursor-pointer hover:text-slate-700 hover:bg-slate-100 transition-colors' : ''
+                    }`}
                   onClick={() => handleSort(column.key, column.sortable)}
                 >
-                  <div className="flex items-center">
+                  <div className="flex items-center gap-1">
                     {column.title}
                     {column.sortable && renderSortIcon(column.key, column.sortable)}
                   </div>
@@ -197,17 +194,17 @@ const Table = ({
 
               {/* Actions column */}
               {actions.length > 0 && (
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th scope="col" className="px-6 py-4 text-right text-xs font-bold text-slate-500 uppercase tracking-wider">
                   Actions
                 </th>
               )}
             </tr>
           </thead>
-          <tbody className={`bg-white divide-y divide-gray-200 ${striped ? 'even:bg-gray-50' : ''}`}>
+          <tbody className={`bg-white divide-y divide-slate-100`}>
             {data.map((item, index) => (
               <tr
                 key={item.id || index}
-                className={`${hoverable ? 'hover:bg-gray-50' : ''} ${onRowClick ? 'cursor-pointer' : ''}`}
+                className={`group transition-all duration-200 ${onRowClick ? 'cursor-pointer' : ''} ${hoverable ? 'hover:bg-slate-50/80' : ''}`}
                 onClick={() => handleRowClick(item, index)}
               >
                 {/* Checkbox cell */}
@@ -227,48 +224,46 @@ const Table = ({
                 {columns.map((column) => (
                   <td
                     key={column.key}
-                    className={`px-6 py-4 ${compact ? 'py-2' : ''} ${column.className || ''} ${
-                      column.truncate ? 'truncate max-w-xs' : ''
-                    }`}
+                    className={`px-6 py-4 text-sm text-slate-700 font-medium ${compact ? 'py-2' : ''} ${column.className || ''} ${column.truncate ? 'truncate max-w-xs' : ''
+                      }`}
                   >
-                    {column.render 
+                    {column.render
                       ? column.render(item[column.key], item, index)
                       : column.formatter
-                      ? column.formatter(item[column.key])
-                      : item[column.key] !== undefined && item[column.key] !== null
-                      ? String(item[column.key])
-                      : '-'}
+                        ? column.formatter(item[column.key])
+                        : item[column.key] !== undefined && item[column.key] !== null
+                          ? String(item[column.key])
+                          : <span className="text-slate-400">-</span>}
                   </td>
                 ))}
 
                 {/* Actions cell */}
                 {actions.length > 0 && (
-                  <td 
+                  <td
                     className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <div className="flex items-center justify-end space-x-2">
+                    <div className="flex items-center justify-end space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
                       {actions.map((action, actionIndex) => {
                         const Icon = action.icon
                         const isVisible = action.isVisible ? action.isVisible(item) : true
-                        
+
                         if (!isVisible) return null
-                        
+
                         return (
                           <button
                             key={actionIndex}
                             onClick={() => action.onClick(item, index)}
-                            className={`inline-flex items-center px-2 py-1 rounded-md text-xs font-medium transition-colors ${
-                              action.variant === 'danger'
+                            className={`inline-flex items-center p-2 rounded-lg text-xs font-bold transition-all hover:scale-105 active:scale-95 ${action.variant === 'danger'
                                 ? 'text-red-700 bg-red-50 hover:bg-red-100'
                                 : action.variant === 'success'
-                                ? 'text-green-700 bg-green-50 hover:bg-green-100'
-                                : 'text-blue-700 bg-blue-50 hover:bg-blue-100'
-                            }`}
+                                  ? 'text-green-700 bg-green-50 hover:bg-green-100'
+                                  : 'text-blue-700 bg-blue-50 hover:bg-blue-100'
+                              }`}
                             title={action.title}
                           >
-                            {Icon && <Icon className="w-3 h-3 mr-1" />}
-                            {action.label}
+                            {Icon && <Icon className="w-4 h-4" />}
+                            {action.label && <span className="ml-1">{action.label}</span>}
                           </button>
                         )
                       })}
@@ -283,64 +278,60 @@ const Table = ({
 
       {/* Pagination */}
       {pagination && (
-        <div className="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
+        <div className="px-6 py-4 bg-white border-t border-slate-100 flex items-center justify-between">
           <div className="flex-1 flex justify-between sm:hidden">
             <button
               onClick={() => handlePageChange(currentPage - 1)}
               disabled={currentPage === 1}
-              className={`relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md ${
-                currentPage === 1
-                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                  : 'bg-white text-gray-700 hover:bg-gray-50'
-              }`}
+              className={`relative inline-flex items-center px-4 py-2 border border-slate-200 text-sm font-medium rounded-xl ${currentPage === 1
+                  ? 'bg-slate-50 text-slate-400 cursor-not-allowed'
+                  : 'bg-white text-slate-700 hover:bg-slate-50'
+                }`}
             >
               Previous
             </button>
             <button
               onClick={() => handlePageChange(currentPage + 1)}
               disabled={currentPage === totalPages}
-              className={`relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md ${
-                currentPage === totalPages
-                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                  : 'bg-white text-gray-700 hover:bg-gray-50'
-              }`}
+              className={`relative inline-flex items-center px-4 py-2 border border-slate-200 text-sm font-medium rounded-xl ${currentPage === totalPages
+                  ? 'bg-slate-50 text-slate-400 cursor-not-allowed'
+                  : 'bg-white text-slate-700 hover:bg-slate-50'
+                }`}
             >
               Next
             </button>
           </div>
           <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
             <div>
-              <p className="text-sm text-gray-700">
+              <p className="text-sm text-slate-500 font-medium">
                 {getPaginationInfo()}
               </p>
             </div>
             <div>
-              <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+              <nav className="relative z-0 inline-flex shadow-sm rounded-xl -space-x-px" aria-label="Pagination">
                 <button
                   onClick={() => handlePageChange(1)}
                   disabled={currentPage === 1}
-                  className={`relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 text-sm font-medium ${
-                    currentPage === 1
-                      ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                      : 'bg-white text-gray-500 hover:bg-gray-50'
-                  }`}
+                  className={`relative inline-flex items-center px-2 py-2 rounded-l-xl border border-slate-200 bg-white text-sm font-medium ${currentPage === 1
+                      ? 'text-slate-300 cursor-not-allowed'
+                      : 'text-slate-500 hover:bg-slate-50'
+                    }`}
                 >
                   <span className="sr-only">First</span>
-                  <ChevronsLeft className="h-4 w-4" />
+                  <ChevronsLeft className="h-5 w-5" />
                 </button>
                 <button
                   onClick={() => handlePageChange(currentPage - 1)}
                   disabled={currentPage === 1}
-                  className={`relative inline-flex items-center px-2 py-2 border border-gray-300 text-sm font-medium ${
-                    currentPage === 1
-                      ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                      : 'bg-white text-gray-500 hover:bg-gray-50'
-                  }`}
+                  className={`relative inline-flex items-center px-2 py-2 border border-slate-200 bg-white text-sm font-medium ${currentPage === 1
+                      ? 'text-slate-300 cursor-not-allowed'
+                      : 'text-slate-500 hover:bg-slate-50'
+                    }`}
                 >
                   <span className="sr-only">Previous</span>
-                  <ChevronLeft className="h-4 w-4" />
+                  <ChevronLeft className="h-5 w-5" />
                 </button>
-                
+
                 {/* Page numbers */}
                 {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
                   let pageNum
@@ -353,45 +344,42 @@ const Table = ({
                   } else {
                     pageNum = currentPage - 2 + i
                   }
-                  
+
                   return (
                     <button
                       key={pageNum}
                       onClick={() => handlePageChange(pageNum)}
-                      className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
-                        currentPage === pageNum
+                      className={`relative inline-flex items-center px-4 py-2 border text-sm font-bold ${currentPage === pageNum
                           ? 'z-10 bg-blue-50 border-blue-500 text-blue-600'
-                          : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
-                      }`}
+                          : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'
+                        }`}
                     >
                       {pageNum}
                     </button>
                   )
                 })}
-                
+
                 <button
                   onClick={() => handlePageChange(currentPage + 1)}
                   disabled={currentPage === totalPages}
-                  className={`relative inline-flex items-center px-2 py-2 border border-gray-300 text-sm font-medium ${
-                    currentPage === totalPages
-                      ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                      : 'bg-white text-gray-500 hover:bg-gray-50'
-                  }`}
+                  className={`relative inline-flex items-center px-2 py-2 border border-slate-200 bg-white text-sm font-medium ${currentPage === totalPages
+                      ? 'text-slate-300 cursor-not-allowed'
+                      : 'text-slate-500 hover:bg-slate-50'
+                    }`}
                 >
                   <span className="sr-only">Next</span>
-                  <ChevronRight className="h-4 w-4" />
+                  <ChevronRight className="h-5 w-5" />
                 </button>
                 <button
                   onClick={() => handlePageChange(totalPages)}
                   disabled={currentPage === totalPages}
-                  className={`relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 text-sm font-medium ${
-                    currentPage === totalPages
-                      ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                      : 'bg-white text-gray-500 hover:bg-gray-50'
-                  }`}
+                  className={`relative inline-flex items-center px-2 py-2 rounded-r-xl border border-slate-200 bg-white text-sm font-medium ${currentPage === totalPages
+                      ? 'text-slate-300 cursor-not-allowed'
+                      : 'text-slate-500 hover:bg-slate-50'
+                    }`}
                 >
                   <span className="sr-only">Last</span>
-                  <ChevronsRight className="h-4 w-4" />
+                  <ChevronsRight className="h-5 w-5" />
                 </button>
               </nav>
             </div>
@@ -407,4 +395,3 @@ export default Table
 
 // Helper function to create table configurations
 export const createTableConfig = (config) => config
-

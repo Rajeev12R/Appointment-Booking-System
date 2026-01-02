@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { SPECIALIZATIONS, DAYS } from '../../utils/constants'
 import { isValidEmail, isValidPhone } from '../../utils/helpers'
+import { User, Mail, Lock, Phone as PhoneIcon, Award, DollarSign, Clock, FileText, CheckCircle } from 'lucide-react'
 
 const DoctorForm = ({ initialData = {}, onSubmit, loading = false, isEdit = false }) => {
   const [formData, setFormData] = useState({
@@ -15,18 +16,9 @@ const DoctorForm = ({ initialData = {}, onSubmit, loading = false, isEdit = fals
     bio: '',
     isAvailable: true,
     availability: {
-      monday: false,
-      tuesday: false,
-      wednesday: false,
-      thursday: false,
-      friday: false,
-      saturday: false,
-      sunday: false
+      monday: false, tuesday: false, wednesday: false, thursday: false, friday: false, saturday: false, sunday: false
     },
-    workingHours: {
-      start: '09:00',
-      end: '17:00'
-    }
+    workingHours: { start: '09:00', end: '17:00' }
   })
   const [errors, setErrors] = useState({})
 
@@ -39,128 +31,56 @@ const DoctorForm = ({ initialData = {}, onSubmit, loading = false, isEdit = fals
         password: '',
         phone: user.phone || '',
         specialization: initialData.specialization || '',
-        qualifications: Array.isArray(initialData.qualifications) 
-          ? initialData.qualifications.join(', ') 
-          : '',
+        qualifications: Array.isArray(initialData.qualifications) ? initialData.qualifications.join(', ') : '',
         experience: initialData.experience?.toString() || '',
         consultationFee: initialData.consultationFee?.toString() || '',
         bio: initialData.bio || '',
         isAvailable: initialData.isAvailable ?? true,
-        availability: initialData.availability || {
-          monday: false,
-          tuesday: false,
-          wednesday: false,
-          thursday: false,
-          friday: false,
-          saturday: false,
-          sunday: false
-        },
-        workingHours: initialData.workingHours || {
-          start: '09:00',
-          end: '17:00'
-        }
+        availability: initialData.availability || { monday: false, tuesday: false, wednesday: false, thursday: false, friday: false, saturday: false, sunday: false },
+        workingHours: initialData.workingHours || { start: '09:00', end: '17:00' }
       })
     }
   }, [initialData])
 
   const validateForm = () => {
     const newErrors = {}
-    
-    if (!formData.name.trim()) {
-      newErrors.name = 'Name is required'
-    }
-    
-    if (!isEdit && !formData.email.trim()) {
-      newErrors.email = 'Email is required'
-    } else if (!isEdit && !isValidEmail(formData.email)) {
-      newErrors.email = 'Please enter a valid email'
-    }
-    
-    if (!isEdit && !formData.password) {
-      newErrors.password = 'Password is required'
-    } else if (!isEdit && formData.password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters'
-    }
-    
-    if (!formData.phone.trim()) {
-      newErrors.phone = 'Phone number is required'
-    } else if (!isValidPhone(formData.phone)) {
-      newErrors.phone = 'Please enter a valid phone number'
-    }
-    
-    if (!formData.specialization) {
-      newErrors.specialization = 'Specialization is required'
-    }
-    
-    if (!formData.experience) {
-      newErrors.experience = 'Experience is required'
-    } else if (isNaN(formData.experience) || parseInt(formData.experience) < 0) {
-      newErrors.experience = 'Please enter a valid number'
-    }
-    
-    if (!formData.consultationFee) {
-      newErrors.consultationFee = 'Consultation fee is required'
-    } else if (isNaN(formData.consultationFee) || parseFloat(formData.consultationFee) < 0) {
-      newErrors.consultationFee = 'Please enter a valid amount'
-    }
-    
+    if (!formData.name.trim()) newErrors.name = 'Name is required'
+    if (!isEdit && !formData.email.trim()) newErrors.email = 'Email is required'
+    else if (!isEdit && !isValidEmail(formData.email)) newErrors.email = 'Please enter a valid email'
+    if (!isEdit && !formData.password) newErrors.password = 'Password is required'
+    else if (!isEdit && formData.password.length < 6) newErrors.password = 'Password must be at least 6 characters'
+    if (!formData.phone.trim()) newErrors.phone = 'Phone number is required'
+    else if (!isValidPhone(formData.phone)) newErrors.phone = 'Please enter a valid phone number'
+    if (!formData.specialization) newErrors.specialization = 'Specialization is required'
+    if (!formData.experience) newErrors.experience = 'Experience is required'
+    else if (isNaN(formData.experience) || parseInt(formData.experience) < 0) newErrors.experience = 'Please enter a valid number'
+    if (!formData.consultationFee) newErrors.consultationFee = 'Consultation fee is required'
+    else if (isNaN(formData.consultationFee) || parseFloat(formData.consultationFee) < 0) newErrors.consultationFee = 'Please enter a valid amount'
     return newErrors
   }
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target
-    
-    if (type === 'checkbox') {
-      setFormData(prev => ({
-        ...prev,
-        [name]: checked
-      }))
-    } else {
-      setFormData(prev => ({
-        ...prev,
-        [name]: value
-      }))
-    }
-    
-    // Clear error when user starts typing
-    if (errors[name]) {
-      setErrors(prev => ({
-        ...prev,
-        [name]: ''
-      }))
-    }
+    if (type === 'checkbox') setFormData(prev => ({ ...prev, [name]: checked }))
+    else setFormData(prev => ({ ...prev, [name]: value }))
+    if (errors[name]) setErrors(prev => ({ ...prev, [name]: '' }))
   }
 
   const handleAvailabilityChange = (day, checked) => {
-    setFormData(prev => ({
-      ...prev,
-      availability: {
-        ...prev.availability,
-        [day]: checked
-      }
-    }))
+    setFormData(prev => ({ ...prev, availability: { ...prev.availability, [day]: checked } }))
   }
 
   const handleWorkingHoursChange = (field, value) => {
-    setFormData(prev => ({
-      ...prev,
-      workingHours: {
-        ...prev.workingHours,
-        [field]: value
-      }
-    }))
+    setFormData(prev => ({ ...prev, workingHours: { ...prev.workingHours, [field]: value } }))
   }
 
   const handleSubmit = (e) => {
     e.preventDefault()
     const validationErrors = validateForm()
-    
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors)
       return
     }
-    
-    // Prepare data for submission
     const submitData = {
       ...formData,
       experience: parseInt(formData.experience),
@@ -169,274 +89,174 @@ const DoctorForm = ({ initialData = {}, onSubmit, loading = false, isEdit = fals
       availability: JSON.stringify(formData.availability),
       workingHours: JSON.stringify(formData.workingHours)
     }
-    
     onSubmit(submitData)
   }
 
+  const InputField = ({ label, name, type = 'text', icon: Icon, placeholder, disabled = false }) => (
+    <div>
+      <label className="block text-sm font-bold text-slate-700 mb-2">{label}</label>
+      <div className="relative">
+        {Icon && <Icon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />}
+        <input
+          type={type}
+          name={name}
+          value={formData[name]}
+          onChange={handleChange}
+          disabled={disabled}
+          placeholder={placeholder}
+          className={`w-full ${Icon ? 'pl-12' : 'pl-4'} pr-4 py-3 bg-slate-50 border ${errors[name] ? 'border-red-500' : 'border-slate-200'} rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium ${disabled ? 'opacity-60 cursor-not-allowed' : ''}`}
+        />
+      </div>
+      {errors[name] && <p className="mt-1 text-sm text-red-500 font-medium">{errors[name]}</p>}
+    </div>
+  )
+
   return (
-    <div className="card p-6">
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Personal Information */}
+    <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-8">
+      <form onSubmit={handleSubmit} className="space-y-8">
+        {/* Personal */}
         <div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Personal Information</h3>
+          <h3 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+            <User className="w-6 h-6 text-blue-500" /> Personal Information
+          </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Full Name *
-              </label>
-              <input
-                type="text"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                className={`input ${errors.name ? 'border-red-500' : ''}`}
-                placeholder="Dr. John Doe"
-              />
-              {errors.name && (
-                <p className="mt-1 text-sm text-red-600">{errors.name}</p>
-              )}
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Email *
-              </label>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                disabled={isEdit}
-                className={`input ${errors.email ? 'border-red-500' : ''} ${isEdit ? 'bg-gray-50' : ''}`}
-                placeholder="doctor@hospital.com"
-              />
-              {errors.email && (
-                <p className="mt-1 text-sm text-red-600">{errors.email}</p>
-              )}
-            </div>
-
+            <InputField label="Full Name" name="name" icon={User} placeholder="Dr. John Doe" />
+            <InputField label="Email" name="email" type="email" icon={Mail} placeholder="doctor@hospital.com" disabled={isEdit} />
             {!isEdit && (
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Password *
-                </label>
-                <input
-                  type="password"
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  className={`input ${errors.password ? 'border-red-500' : ''}`}
-                  placeholder="Create a password"
-                />
-                {errors.password && (
-                  <p className="mt-1 text-sm text-red-600">{errors.password}</p>
-                )}
-              </div>
+              <InputField label="Password" name="password" type="password" icon={Lock} placeholder="Create password" />
             )}
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Phone Number *
-              </label>
-              <input
-                type="tel"
-                name="phone"
-                value={formData.phone}
-                onChange={handleChange}
-                className={`input ${errors.phone ? 'border-red-500' : ''}`}
-                placeholder="+1234567890"
-              />
-              {errors.phone && (
-                <p className="mt-1 text-sm text-red-600">{errors.phone}</p>
-              )}
-            </div>
+            <InputField label="Phone" name="phone" type="tel" icon={PhoneIcon} placeholder="+123 456 7890" />
           </div>
         </div>
 
-        {/* Professional Information */}
+        {/* Professional */}
         <div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Professional Information</h3>
+          <h3 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+            <Award className="w-6 h-6 text-blue-500" /> Professional Details
+          </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Specialization *
-              </label>
-              <select
-                name="specialization"
-                value={formData.specialization}
-                onChange={handleChange}
-                className={`input ${errors.specialization ? 'border-red-500' : ''}`}
-              >
-                <option value="">Select specialization</option>
-                {SPECIALIZATIONS.map((spec) => (
-                  <option key={spec} value={spec}>{spec}</option>
-                ))}
-              </select>
-              {errors.specialization && (
-                <p className="mt-1 text-sm text-red-600">{errors.specialization}</p>
-              )}
+              <label className="block text-sm font-bold text-slate-700 mb-2">Specialization</label>
+              <div className="relative">
+                <select
+                  name="specialization"
+                  value={formData.specialization}
+                  onChange={handleChange}
+                  className={`w-full px-4 py-3 bg-slate-50 border ${errors.specialization ? 'border-red-500' : 'border-slate-200'} rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 appearance-none font-medium cursor-pointer`}
+                >
+                  <option value="">Select Specialization</option>
+                  {SPECIALIZATIONS.map((spec) => (
+                    <option key={spec} value={spec}>{spec}</option>
+                  ))}
+                </select>
+                <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+              </div>
+              {errors.specialization && <p className="mt-1 text-sm text-red-500">{errors.specialization}</p>}
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Qualifications
-              </label>
-              <input
-                type="text"
-                name="qualifications"
-                value={formData.qualifications}
-                onChange={handleChange}
-                className="input"
-                placeholder="MBBS, MD, MS (comma separated)"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Experience (years) *
-              </label>
-              <input
-                type="number"
-                name="experience"
-                value={formData.experience}
-                onChange={handleChange}
-                min="0"
-                className={`input ${errors.experience ? 'border-red-500' : ''}`}
-                placeholder="e.g., 10"
-              />
-              {errors.experience && (
-                <p className="mt-1 text-sm text-red-600">{errors.experience}</p>
-              )}
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Consultation Fee (₹) *
-              </label>
-              <input
-                type="number"
-                name="consultationFee"
-                value={formData.consultationFee}
-                onChange={handleChange}
-                min="0"
-                step="0.01"
-                className={`input ${errors.consultationFee ? 'border-red-500' : ''}`}
-                placeholder="e.g., 500"
-              />
-              {errors.consultationFee && (
-                <p className="mt-1 text-sm text-red-600">{errors.consultationFee}</p>
-              )}
-            </div>
+            <InputField label="Qualifications" name="qualifications" icon={Award} placeholder="MBBS, MD (comma separated)" />
+            <InputField label="Experience (Years)" name="experience" type="number" icon={Clock} placeholder="e.g. 10" />
+            <InputField label="Consultation Fee (₹)" name="consultationFee" type="number" icon={DollarSign} placeholder="e.g. 500" />
           </div>
         </div>
 
-        {/* Availability */}
+        {/* Schedule */}
         <div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Availability</h3>
+          <h3 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+            <Clock className="w-6 h-6 text-blue-500" /> Availability & Schedule
+          </h3>
           <div className="space-y-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">
-                Working Days
-              </label>
-              <div className="grid grid-cols-2 md:grid-cols-7 gap-3">
+              <label className="block text-sm font-bold text-slate-700 mb-4">Working Days</label>
+              <div className="flex flex-wrap gap-3">
                 {DAYS.map((day) => (
-                  <label
-                    key={day.key}
-                    className={`flex flex-col items-center p-3 border rounded-lg cursor-pointer transition-colors ${
-                      formData.availability[day.key]
-                        ? 'border-blue-500 bg-blue-50'
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
-                  >
+                  <label key={day.key} className={`flex-1 min-w-[100px] cursor-pointer group`}>
                     <input
                       type="checkbox"
                       checked={formData.availability[day.key]}
                       onChange={(e) => handleAvailabilityChange(day.key, e.target.checked)}
                       className="hidden"
                     />
-                    <span className="font-medium text-gray-900">{day.label}</span>
-                    <span className="text-xs text-gray-600 mt-1">
-                      {formData.availability[day.key] ? '✓' : '✗'}
-                    </span>
+                    <div className={`text-center p-3 rounded-xl border-2 transition-all ${formData.availability[day.key]
+                        ? 'border-blue-500 bg-blue-50 text-blue-700 font-bold'
+                        : 'border-slate-100 bg-white text-slate-500 hover:border-slate-300'
+                      }`}>
+                      {day.label}
+                    </div>
                   </label>
                 ))}
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Working Hours Start
-                </label>
+                <label className="block text-sm font-bold text-slate-700 mb-2">Start Time</label>
                 <input
                   type="time"
                   value={formData.workingHours.start}
                   onChange={(e) => handleWorkingHoursChange('start', e.target.value)}
-                  className="input"
+                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-medium"
                 />
               </div>
-
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Working Hours End
-                </label>
+                <label className="block text-sm font-bold text-slate-700 mb-2">End Time</label>
                 <input
                   type="time"
                   value={formData.workingHours.end}
                   onChange={(e) => handleWorkingHoursChange('end', e.target.value)}
-                  className="input"
+                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-medium"
                 />
               </div>
             </div>
           </div>
         </div>
 
-        {/* Additional Information */}
+        {/* Bio */}
         <div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Additional Information</h3>
-          <div className="space-y-6">
+          <h3 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+            <FileText className="w-6 h-6 text-blue-500" /> Additional Details
+          </h3>
+          <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Bio / About
-              </label>
+              <label className="block text-sm font-bold text-slate-700 mb-2">Professional Bio</label>
               <textarea
                 name="bio"
                 value={formData.bio}
                 onChange={handleChange}
                 rows="4"
-                className="input"
-                placeholder="Tell patients about your experience, expertise, and approach..."
+                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-medium"
+                placeholder="Brief description of experience and expertise..."
               />
             </div>
 
-            <div className="flex items-center">
+            <label className="flex items-center gap-3 p-4 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition-colors">
               <input
                 type="checkbox"
                 name="isAvailable"
-                id="isAvailable"
                 checked={formData.isAvailable}
                 onChange={handleChange}
-                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                className="w-5 h-5 text-blue-600 rounded focus:ring-blue-500 border-gray-300"
               />
-              <label htmlFor="isAvailable" className="ml-2 block text-sm text-gray-900">
-                Available for appointments
-              </label>
-            </div>
+              <div>
+                <span className="block font-bold text-slate-900">Available for Appointments</span>
+                <span className="text-sm text-slate-500">Uncheck this if the doctor is on leave</span>
+              </div>
+            </label>
           </div>
         </div>
 
-        <div className="flex justify-end space-x-4">
+        <div className="pt-6 border-t border-slate-100 flex justify-end">
           <button
             type="submit"
             disabled={loading}
-            className="btn btn-primary px-8"
+            className="px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-500/30 transition-all hover:scale-105 active:scale-95 disabled:opacity-70 disabled:hover:scale-100 flex items-center gap-2"
           >
-            {loading ? (
-              <div className="flex items-center">
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
-                {isEdit ? 'Updating...' : 'Adding...'}
-              </div>
-            ) : isEdit ? 'Update Doctor' : 'Add Doctor'}
+            {loading ? 'Processing...' : (
+              <>
+                <CheckCircle className="w-5 h-5" />
+                {isEdit ? 'Update Details' : 'Register Doctor'}
+              </>
+            )}
           </button>
         </div>
       </form>
