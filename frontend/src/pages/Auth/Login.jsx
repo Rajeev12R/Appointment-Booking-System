@@ -18,7 +18,7 @@ const Login = () => {
     const result = await login(formData.email, formData.password)
     setLoading(false)
     if (result.success) {
-      navigate('/')
+      navigate('/dashboard')
     }
   }
 

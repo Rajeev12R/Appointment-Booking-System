@@ -56,7 +56,7 @@ const DoctorDashboard = () => {
     <div>
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-gray-900">Doctor Dashboard</h1>
-        <p className="text-gray-600 mt-1">Welcome, Dr. {profile?.user?.name}</p>
+        <p className="text-gray-600 mt-1">Welcome, {profile?.user?.name}</p>
       </div>
 
       {/* Stats Cards */}
@@ -125,7 +125,7 @@ const DoctorDashboard = () => {
                 </span>
               )}
             </div>
-            <h3 className="font-bold text-gray-900 text-xl">Dr. {profile?.user?.name}</h3>
+            <h3 className="font-bold text-gray-900 text-xl">{profile?.user?.name}</h3>
             <p className="text-blue-600 font-medium">{profile?.specialization}</p>
             <div className="flex items-center mt-2">
               <Award className="w-4 h-4 text-yellow-500 mr-1" />

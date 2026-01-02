@@ -325,7 +325,6 @@ const HealthRecords = () => {
             onClick={() => setShowUploadForm(true)}
             className="btn btn-primary"
           >
-            <Upload className="w-4 h-4 mr-2" />
             Upload Your First Record
           </button>
         </div>

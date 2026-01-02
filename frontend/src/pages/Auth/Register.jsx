@@ -22,7 +22,7 @@ const Register = () => {
     const result = await register(formData)
     setLoading(false)
     if (result.success) {
-      navigate('/')
+      navigate('/dashboard')
     }
   }
 

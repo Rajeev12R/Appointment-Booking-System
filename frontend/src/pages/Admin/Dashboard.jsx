@@ -3,6 +3,14 @@ import { Link } from 'react-router-dom'
 import { adminAPI } from '../../services/api'
 import { Users, Stethoscope, Calendar, TrendingUp } from 'lucide-react'
 import toast from 'react-hot-toast'
+import {
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  Legend,
+  ResponsiveContainer
+} from 'recharts'
 
 const AdminDashboard = () => {
   const [stats, setStats] = useState({
@@ -120,34 +128,38 @@ const AdminDashboard = () => {
             {appointmentsByStatus.length === 0 ? (
               <p className="text-gray-500 text-center py-8">No appointment data available</p>
             ) : (
-              <div className="space-y-4">
-                {appointmentsByStatus.map((item) => (
-                  <div key={item._id} className="flex items-center justify-between">
-                    <div className="flex items-center">
-                      <div className={`w-3 h-3 rounded-full mr-3 ${item._id === 'confirmed' ? 'bg-green-500' :
-                          item._id === 'pending' ? 'bg-yellow-500' :
-                            item._id === 'completed' ? 'bg-blue-500' :
-                              item._id === 'cancelled' ? 'bg-red-500' : 'bg-gray-500'
-                        }`} />
-                      <span className="font-medium text-gray-900 capitalize">{item._id}</span>
-                    </div>
-                    <div className="flex items-center space-x-4">
-                      <span className="text-gray-900 font-bold">{item.count}</span>
-                      <div className="w-32 bg-gray-200 rounded-full h-2">
-                        <div
-                          className={`h-full rounded-full ${item._id === 'confirmed' ? 'bg-green-500' :
-                              item._id === 'pending' ? 'bg-yellow-500' :
-                                item._id === 'completed' ? 'bg-blue-500' :
-                                  item._id === 'cancelled' ? 'bg-red-500' : 'bg-gray-500'
-                            }`}
-                          style={{
-                            width: `${(item.count / stats.totalAppointments) * 100}%`
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                ))}
+              <div className="h-[300px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={appointmentsByStatus}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={60}
+                      outerRadius={80}
+                      paddingAngle={5}
+                      dataKey="count"
+                      nameKey="_id"
+                    >
+                      {appointmentsByStatus.map((entry, index) => {
+                        let color = '#6b7280' // default gray
+                        switch (entry._id) {
+                          case 'confirmed': color = '#22c55e'; break
+                          case 'pending': color = '#eab308'; break
+                          case 'completed': color = '#3b82f6'; break
+                          case 'cancelled': color = '#ef4444'; break
+                        }
+                        return <Cell key={`cell-${index}`} fill={color} />
+                      })}
+                    </Pie>
+                    <Tooltip
+                      formatter={(value, name) => [value, name.charAt(0).toUpperCase() + name.slice(1)]}
+                    />
+                    <Legend
+                      formatter={(value) => value.charAt(0).toUpperCase() + value.slice(1)}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
               </div>
             )}
           </div>

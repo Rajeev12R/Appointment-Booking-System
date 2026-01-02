@@ -1,24 +1,24 @@
-import React, { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
-import { adminAPI } from '../../services/api'
-import { 
-  Pencil, 
-  Trash2, 
-  User, 
-  Phone, 
+import React, { useState, useEffect } from "react"
+import { Link } from "react-router-dom"
+import { adminAPI } from "../../services/api"
+import {
+  Pencil,
+  Trash2,
+  User,
+  Phone,
   Mail,
   Stethoscope,
   DollarSign,
   Award,
-  Eye
-} from 'lucide-react'
-import toast from 'react-hot-toast'
+  Eye,
+} from "lucide-react"
+import toast from "react-hot-toast"
 
 const AdminDoctors = () => {
   const [doctors, setDoctors] = useState([])
   const [loading, setLoading] = useState(true)
-  const [search, setSearch] = useState('')
-  const [filterSpecialization, setFilterSpecialization] = useState('')
+  const [search, setSearch] = useState("")
+  const [filterSpecialization, setFilterSpecialization] = useState("")
 
   useEffect(() => {
     fetchDoctors()
@@ -30,7 +30,7 @@ const AdminDoctors = () => {
       const response = await adminAPI.getDoctors()
       setDoctors(response.data.data || [])
     } catch (error) {
-      toast.error('Failed to load doctors')
+      toast.error("Failed to load doctors")
     } finally {
       setLoading(false)
     }
@@ -41,27 +41,30 @@ const AdminDoctors = () => {
 
     try {
       await adminAPI.deleteDoctor(id)
-      toast.success('Doctor deleted successfully')
+      toast.success("Doctor deleted successfully")
       fetchDoctors()
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to delete doctor')
+      toast.error(error.response?.data?.message || "Failed to delete doctor")
     }
   }
 
   // Filter doctors based on search and specialization
-  const filteredDoctors = doctors.filter(doctor => {
-    const matchesSearch = doctor.user?.name?.toLowerCase().includes(search.toLowerCase()) ||
-                         doctor.specialization?.toLowerCase().includes(search.toLowerCase()) ||
-                         doctor.user?.email?.toLowerCase().includes(search.toLowerCase())
-    
-    const matchesSpecialization = !filterSpecialization || 
-                                 doctor.specialization === filterSpecialization
-    
+  const filteredDoctors = doctors.filter((doctor) => {
+    const matchesSearch =
+      doctor.user?.name?.toLowerCase().includes(search.toLowerCase()) ||
+      doctor.specialization?.toLowerCase().includes(search.toLowerCase()) ||
+      doctor.user?.email?.toLowerCase().includes(search.toLowerCase())
+
+    const matchesSpecialization =
+      !filterSpecialization || doctor.specialization === filterSpecialization
+
     return matchesSearch && matchesSpecialization
   })
 
   // Get unique specializations for filter
-  const specializations = [...new Set(doctors.map(d => d.specialization).filter(Boolean))]
+  const specializations = [
+    ...new Set(doctors.map((d) => d.specialization).filter(Boolean)),
+  ]
 
   if (loading) {
     return (
@@ -73,15 +76,87 @@ const AdminDoctors = () => {
 
   return (
     <div>
-      <div className="mb-8">
+      <div className="mb-6">
         <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Doctors Management</h1>
-            <p className="text-gray-600 mt-1">Manage all doctors in the system</p>
+            <h1 className="text-2xl font-bold text-gray-900">
+              Doctors Management
+            </h1>
+            <p className="text-gray-600 mt-1">
+              Manage all doctors in the system
+            </p>
           </div>
           <Link to="/admin/add-doctor" className="btn btn-primary">
             + Add New Doctor
           </Link>
+        </div>
+      </div>
+      {/* Stats */}
+      <div className="mb-8 grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="card p-4">
+          <div className="flex items-center">
+            <div className="p-2 bg-blue-100 rounded-lg mr-3">
+              <User className="w-5 h-5 text-blue-600" />
+            </div>
+            <div>
+              <p className="text-sm text-gray-600">Total Doctors</p>
+              <p className="text-xl font-bold text-gray-900">
+                {doctors.length}
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="card p-4">
+          <div className="flex items-center">
+            <div className="p-2 bg-green-100 rounded-lg mr-3">
+              <User className="w-5 h-5 text-green-600" />
+            </div>
+            <div>
+              <p className="text-sm text-gray-600">Available</p>
+              <p className="text-xl font-bold text-gray-900">
+                {doctors.filter((d) => d.isAvailable).length}
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="card p-4">
+          <div className="flex items-center">
+            <div className="p-2 bg-purple-100 rounded-lg mr-3">
+              <Award className="w-5 h-5 text-purple-600" />
+            </div>
+            <div>
+              <p className="text-sm text-gray-600">Avg Experience</p>
+              <p className="text-xl font-bold text-gray-900">
+                {doctors.length > 0
+                  ? Math.round(
+                      doctors.reduce((sum, d) => sum + (d.experience || 0), 0) /
+                        doctors.length
+                    )
+                  : 0}{" "}
+                years
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="card p-4">
+          <div className="flex items-center">
+            <div className="p-2 bg-orange-100 rounded-lg mr-3">
+              <DollarSign className="w-5 h-5 text-orange-600" />
+            </div>
+            <div>
+              <p className="text-sm text-gray-600">Avg Fee</p>
+              <p className="text-xl font-bold text-gray-900">
+                {doctors.length > 0
+                  ? Math.round(
+                      doctors.reduce(
+                        (sum, d) => sum + (d.consultationFee || 0),
+                        0
+                      ) / doctors.length
+                    )
+                  : 0}
+              </p>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -105,13 +180,15 @@ const AdminDoctors = () => {
             >
               <option value="">All Specializations</option>
               {specializations.map((spec) => (
-                <option key={spec} value={spec}>{spec}</option>
+                <option key={spec} value={spec}>
+                  {spec}
+                </option>
               ))}
             </select>
             <button
               onClick={() => {
-                setSearch('')
-                setFilterSpecialization('')
+                setSearch("")
+                setFilterSpecialization("")
               }}
               className="btn btn-secondary"
             >
@@ -127,7 +204,9 @@ const AdminDoctors = () => {
           <Stethoscope className="w-16 h-16 text-gray-400 mx-auto mb-4" />
           <p className="text-gray-500 text-lg">No doctors found</p>
           {search || filterSpecialization ? (
-            <p className="text-gray-600 mt-2">Try changing your search criteria</p>
+            <p className="text-gray-600 mt-2">
+              Try changing your search criteria
+            </p>
           ) : (
             <Link to="/admin/add-doctor" className="btn btn-primary mt-4">
               Add First Doctor
@@ -137,14 +216,17 @@ const AdminDoctors = () => {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredDoctors.map((doctor) => (
-            <div key={doctor._id} className="card p-6 hover:shadow-lg transition-shadow">
+            <div
+              key={doctor._id}
+              className="card p-6 hover:shadow-lg transition-shadow"
+            >
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-start space-x-4">
                   <div className="w-16 h-16 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
                     {doctor.user?.profilePicture ? (
                       <img
                         src={
-                          doctor.user.profilePicture.startsWith('/uploads')
+                          doctor.user.profilePicture.startsWith("/uploads")
                             ? `http://localhost:3000${doctor.user.profilePicture}`
                             : doctor.user.profilePicture
                         }
@@ -158,8 +240,12 @@ const AdminDoctors = () => {
                     )}
                   </div>
                   <div>
-                    <h3 className="font-bold text-gray-900">{doctor.user?.name}</h3>
-                    <p className="text-blue-600 font-medium">{doctor.specialization}</p>
+                    <h3 className="font-bold text-gray-900">
+                      {doctor.user?.name}
+                    </h3>
+                    <p className="text-blue-600 font-medium">
+                      {doctor.specialization}
+                    </p>
                     <div className="flex items-center mt-1">
                       <Award className="w-4 h-4 text-yellow-500 mr-1" />
                       <span className="text-sm text-gray-600">
@@ -168,12 +254,14 @@ const AdminDoctors = () => {
                     </div>
                   </div>
                 </div>
-                <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                  doctor.isAvailable 
-                    ? 'bg-green-100 text-green-800'
-                    : 'bg-red-100 text-red-800'
-                }`}>
-                  {doctor.isAvailable ? 'Available' : 'Unavailable'}
+                <span
+                  className={`px-2 py-1 rounded-full text-xs font-medium ${
+                    doctor.isAvailable
+                      ? "bg-green-100 text-green-800"
+                      : "bg-red-100 text-red-800"
+                  }`}
+                >
+                  {doctor.isAvailable ? "Available" : "Unavailable"}
                 </span>
               </div>
 
@@ -188,10 +276,14 @@ const AdminDoctors = () => {
                 </div>
                 <div className="flex items-center text-gray-600">
                   <DollarSign className="w-4 h-4 mr-2 flex-shrink-0" />
-                  <span className="text-sm">₹{doctor.consultationFee} consultation</span>
+                  <span className="text-sm">
+                    ₹{doctor.consultationFee} consultation
+                  </span>
                 </div>
                 {doctor.bio && (
-                  <p className="text-sm text-gray-600 line-clamp-2">{doctor.bio}</p>
+                  <p className="text-sm text-gray-600 line-clamp-2">
+                    {doctor.bio}
+                  </p>
                 )}
               </div>
 
@@ -225,63 +317,6 @@ const AdminDoctors = () => {
         </div>
       )}
 
-      {/* Stats */}
-      <div className="mt-8 grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="card p-4">
-          <div className="flex items-center">
-            <div className="p-2 bg-blue-100 rounded-lg mr-3">
-              <User className="w-5 h-5 text-blue-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-600">Total Doctors</p>
-              <p className="text-xl font-bold text-gray-900">{doctors.length}</p>
-            </div>
-          </div>
-        </div>
-        <div className="card p-4">
-          <div className="flex items-center">
-            <div className="p-2 bg-green-100 rounded-lg mr-3">
-              <User className="w-5 h-5 text-green-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-600">Available</p>
-              <p className="text-xl font-bold text-gray-900">
-                {doctors.filter(d => d.isAvailable).length}
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="card p-4">
-          <div className="flex items-center">
-            <div className="p-2 bg-purple-100 rounded-lg mr-3">
-              <Award className="w-5 h-5 text-purple-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-600">Avg Experience</p>
-              <p className="text-xl font-bold text-gray-900">
-                {doctors.length > 0 
-                  ? Math.round(doctors.reduce((sum, d) => sum + (d.experience || 0), 0) / doctors.length)
-                  : 0} years
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="card p-4">
-          <div className="flex items-center">
-            <div className="p-2 bg-orange-100 rounded-lg mr-3">
-              <DollarSign className="w-5 h-5 text-orange-600" />
-            </div>
-            <div>
-              <p className="text-sm text-gray-600">Avg Fee</p>
-              <p className="text-xl font-bold text-gray-900">
-                {doctors.length > 0 
-                  ? Math.round(doctors.reduce((sum, d) => sum + (d.consultationFee || 0), 0) / doctors.length)
-                  : 0}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   )
 }

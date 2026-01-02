@@ -3,7 +3,6 @@ import mongoose from 'mongoose';
 import connectDB from './config/db.js';
 import User from './models/User.js';
 
-// Load environment variables
 dotenv.config();
 
 const seedAdmin = async () => {
@@ -13,20 +12,16 @@ const seedAdmin = async () => {
         const email = 'admin@gmail.com';
         const password = 'admin123';
 
-        // Check if admin already exists
         let admin = await User.findOne({ email }).select('+password');
 
         if (admin) {
-            // If user exists but is not admin, update role
             if (admin.role !== 'admin') {
                 admin.role = 'admin';
             }
-            // Always reset password to the known one for seeding
             admin.password = password;
             await admin.save();
             console.log('Admin user updated:', email);
         } else {
-            // Create new admin
             admin = await User.create({
                 name: 'Admin',
                 email,

@@ -6,7 +6,7 @@ import User from '../models/User.js';
 export const getDoctorProfile = async (req, res) => {
   try {
     await req.doctor.populate('user', 'name email phone profilePicture');
-    
+
     res.json({
       success: true,
       data: req.doctor
@@ -86,29 +86,29 @@ export const updateDoctorProfile = async (req, res, next) => {
 export const getDoctorAppointments = async (req, res, next) => {
   try {
     const { status, date } = req.query;
-    
+
     let filter = { doctor: req.doctor._id };
-    
+
     if (status) {
       filter.status = status;
     }
-    
+
     if (date) {
       const startDate = new Date(date);
       const endDate = new Date(date);
       endDate.setDate(endDate.getDate() + 1);
-      
+
       filter.date = {
         $gte: startDate,
         $lt: endDate
       };
     }
-    
+
     const appointments = await Appointment.find(filter)
       .populate('patient', 'name phone email dateOfBirth')
       .sort('-date')
       .select('-__v');
-    
+
     res.json({
       success: true,
       count: appointments.length,
@@ -125,12 +125,13 @@ export const getDoctorPatients = async (req, res, next) => {
     const appointments = await Appointment.find({
       doctor: req.doctor._id,
       status: 'completed',
-      diagnosis: { $ne: '' }
+      diagnosis: { $ne: '' },
+      prescription: { $ne: '' }
     })
-    .populate('patient', 'name phone email dateOfBirth')
-    .select('patient date diagnosis')
-    .sort('-date');
-    
+      .populate('patient', 'name phone email dateOfBirth')
+      .select('patient date diagnosis prescription')
+      .sort('-date');
+
     const patientMap = new Map();
     appointments.forEach(app => {
       if (!app.patient) return;
@@ -139,13 +140,14 @@ export const getDoctorPatients = async (req, res, next) => {
         patientMap.set(app.patient._id.toString(), {
           ...app.patient._doc,
           lastVisit: app.date,
-          lastDiagnosis: app.diagnosis
+          lastDiagnosis: app.diagnosis,
+          lastPrescription: app.prescription
         });
       }
     });
-    
+
     const patients = Array.from(patientMap.values());
-    
+
     res.json({
       success: true,
       count: patients.length,
@@ -159,21 +161,22 @@ export const getDoctorPatients = async (req, res, next) => {
 export const getPatientHealthRecords = async (req, res, next) => {
   try {
     const { patientId } = req.params;
-    
+
     const hasDiagnosed = await Appointment.findOne({
       doctor: req.doctor._id,
       patient: patientId,
       status: 'completed',
-      diagnosis: { $ne: '' }
+      diagnosis: { $ne: '' },
+      prescription: { $ne: '' }
     });
-    
+
     if (!hasDiagnosed) {
       return res.status(403).json({
         success: false,
         message: 'Not authorized to view this patient\'s records'
       });
     }
-    
+
     const records = await HealthRecord.find({ patient: patientId })
       .populate('doctor', 'specialization')
       .populate({
@@ -185,7 +188,7 @@ export const getPatientHealthRecords = async (req, res, next) => {
       })
       .sort('-date')
       .select('-__v');
-    
+
     res.json({
       success: true,
       count: records.length,

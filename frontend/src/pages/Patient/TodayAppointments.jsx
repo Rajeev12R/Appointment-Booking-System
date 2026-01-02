@@ -147,8 +147,8 @@ const TodayAppointments = () => {
         <div className="text-center py-12">
           <Calendar className="w-16 h-16 text-gray-400 mx-auto mb-4" />
           <h3 className="text-lg font-semibold text-gray-900 mb-2">No appointments today</h3>
-          <p className="text-gray-600">You have no appointments scheduled for today.</p>
-          <Link to="/book-appointment" className="btn btn-primary mt-4">
+          <p className="text-gray-600 mb-6">You have no appointments scheduled for today.</p>
+          <Link to="/book-appointment" className="btn btn-primary">
             Book an Appointment
           </Link>
         </div>

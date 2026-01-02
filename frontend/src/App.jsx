@@ -5,6 +5,7 @@ import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './components/Common/ProtectedRoute'
 import Layout from './components/Layout/Layout'
 // Import all pages
+import Home from './pages/Home'
 import Login from './pages/Auth/Login'
 import Register from './pages/Auth/Register'
 import PatientDashboard from './pages/Patient/Dashboard'
@@ -32,15 +33,11 @@ function App() {
         <Toaster position="top-right" />
         <Routes>
           {/* Public Routes */}
+          <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
 
           {/* Patient Routes */}
-          <Route path="/" element={
-            <ProtectedRoute allowedRoles={['patient']}>
-              <Layout><PatientDashboard /></Layout>
-            </ProtectedRoute>
-          } />
           <Route path="/dashboard" element={
             <ProtectedRoute allowedRoles={['patient']}>
               <Layout><PatientDashboard /></Layout>

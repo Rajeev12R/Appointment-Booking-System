@@ -82,46 +82,51 @@ const PatientRecords = () => {
             ) : (
               <div className="space-y-4">
                 {patients.map((patient) => (
-                  <button
-                    key={patient._id}
-                    onClick={() => handleSelectPatient(patient)}
-                    className={`w-full p-4 border rounded-lg text-left transition-colors ${selectedPatient?._id === patient._id
-                      ? 'border-blue-500 bg-blue-50'
-                      : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
-                      }`}
-                  >
-                    <div className="flex items-center space-x-3">
-                      <div className="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center">
-                        {patient.profilePicture ? (
-                          <img
-                            src={
-                              patient.profilePicture.startsWith('/uploads')
-                                ? `http://localhost:3000${patient.profilePicture}`
-                                : patient.profilePicture
-                            }
-                            alt={patient.name}
-                            className="w-full h-full rounded-full object-cover"
-                          />
-                        ) : (
-                          <span className="font-bold text-gray-600">
-                            {patient.name?.charAt(0).toUpperCase()}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="font-medium text-gray-900">{patient.name}</h3>
-                        <div className="flex items-center text-sm text-gray-600 mt-1">
-                          <Calendar className="w-3 h-3 mr-1" />
-                          <span>Last visit: {formatDate(patient.lastVisit)}</span>
-                        </div>
-                        {patient.lastDiagnosis && (
-                          <p className="text-sm text-gray-500 mt-2 line-clamp-2">
-                            {patient.lastDiagnosis}
-                          </p>
-                        )}
-                      </div>
+                <button
+                  key={patient._id}
+                  onClick={() => handleSelectPatient(patient)}
+                  className={`w-full p-4 border rounded-lg text-left transition-colors ${selectedPatient?._id === patient._id
+                    ? 'border-blue-500 bg-blue-50'
+                    : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+                    }`}
+                >
+                  <div className="flex items-center space-x-3">
+                    <div className="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center">
+                      {patient.profilePicture ? (
+                        <img
+                          src={
+                            patient.profilePicture.startsWith('/uploads')
+                              ? `http://localhost:3000${patient.profilePicture}`
+                              : patient.profilePicture
+                          }
+                          alt={patient.name}
+                          className="w-full h-full rounded-full object-cover"
+                        />
+                      ) : (
+                        <span className="font-bold text-gray-600">
+                          {patient.name?.charAt(0).toUpperCase()}
+                        </span>
+                      )}
                     </div>
-                  </button>
+                    <div className="flex-1">
+                      <h3 className="font-medium text-gray-900">{patient.name}</h3>
+                      <div className="flex items-center text-sm text-gray-600 mt-1">
+                        <Calendar className="w-3 h-3 mr-1" />
+                        <span>Last visit: {formatDate(patient.lastVisit)}</span>
+                      </div>
+                      {patient.lastDiagnosis && (
+                        <p className="text-sm text-gray-500 mt-2 line-clamp-2">
+                          {patient.lastDiagnosis}
+                        </p>
+                      )}
+                      {patient.lastPrescription && (
+                        <p className="text-sm text-gray-500 mt-2 line-clamp-2">
+                          {patient.lastPrescription}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </button>
                 ))}
               </div>
             )}

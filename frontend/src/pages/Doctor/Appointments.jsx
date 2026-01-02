@@ -146,105 +146,135 @@ const DoctorAppointments = () => {
       ) : (
         <div className="space-y-6">
           {appointments.map((appointment) => (
-            <div key={appointment._id} className="card p-6">
-              <div className yang="flex flex-col md:flex-row md:items-start justify-between gap-6">
-                <div className="flex-1">
-                  <div className="flex items-start space-x-4">
-                    <div className="p-3 bg-blue-100 rounded-lg">
-                      <User className="w-6 h-6 text-blue-600" />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="font-bold text-gray-900">
-                        {appointment.patient?.name}
-                      </h3>
-                      <div className="flex items-center gap-4 mt-2">
-                        <div className="flex items-center text-gray-600">
-                          <Calendar className="w-4 h-4 mr-2" />
-                          <span className="text-sm">
+            <div key={appointment._id} className="card p-5">
+              <div className="flex flex-col lg:flex-row gap-5">
+
+                {/* LEFT : Main Info */}
+                <div className="flex-1 space-y-4">
+                  {/* Header */}
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-blue-100 rounded-lg">
+                        <User className="w-5 h-5 text-blue-600" />
+                      </div>
+
+                      <div>
+                        <h3 className="font-semibold text-gray-900 leading-tight">
+                          {appointment.patient?.name}
+                        </h3>
+
+                        <div className="flex items-center gap-4 text-sm text-gray-600 mt-1">
+                          <span className="flex items-center gap-1">
+                            <Calendar className="w-4 h-4" />
                             {new Date(appointment.date).toLocaleDateString()}
                           </span>
-                        </div>
-                        <div className="flex items-center text-gray-600">
-                          <Clock className="w-4 h-4 mr-2" />
-                          <span className="text-sm">{appointment.timeSlot}</span>
+                          <span className="flex items-center gap-1">
+                            <Clock className="w-4 h-4" />
+                            {appointment.timeSlot}
+                          </span>
                         </div>
                       </div>
-                      <div className="mt-4">
-                        <p className="text-gray-900 font-medium mb-1">Symptoms:</p>
-                        <p className="text-gray-600">{appointment.symptoms}</p>
+                    </div>
+
+                    {/* Status */}
+                    <span
+                      className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(
+                        appointment.status
+                      )}`}
+                    >
+                      {appointment.status}
+                    </span>
+                  </div>
+
+                  {/* Symptoms / Notes */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-sm font-medium text-gray-900 mb-1">
+                        Symptoms
+                      </p>
+                      <p className="text-sm text-gray-600">
+                        {appointment.symptoms || "—"}
+                      </p>
+                    </div>
+
+                    {appointment.notes && (
+                      <div>
+                        <p className="text-sm font-medium text-gray-900 mb-1">
+                          Notes
+                        </p>
+                        <p className="text-sm text-gray-600">
+                          {appointment.notes}
+                        </p>
                       </div>
-                      {appointment.notes && (
-                        <div className="mt-3">
-                          <p className="text-gray-900 font-medium mb-1">Notes:</p>
-                          <p className="text-gray-600">{appointment.notes}</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* RIGHT : Actions */}
+                <div className="lg:w-72 flex flex-col justify-between">
+                  {appointment.status === "pending" && (
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() =>
+                          updateStatus(appointment._id, "confirmed")
+                        }
+                        className="flex-1 btn btn-primary flex items-center justify-center gap-2"
+                      >
+                        <CheckCircle className="w-4 h-4" />
+                        Confirm
+                      </button>
+
+                      <button
+                        onClick={() =>
+                          updateStatus(appointment._id, "cancelled")
+                        }
+                        className="flex-1 btn btn-danger flex items-center justify-center gap-2"
+                      >
+                        <XCircle className="w-4 h-4" />
+                        Reject
+                      </button>
+                    </div>
+                  )}
+
+                  {appointment.status === "confirmed" && (
+                    <button
+                      onClick={() => openEditModal(appointment)}
+                      className="btn btn-primary w-full flex items-center justify-center gap-2"
+                    >
+                      <CheckCircle className="w-4 h-4" />
+                      Add Diagnosis & Complete
+                    </button>
+                  )}
+
+                  {appointment.status === "completed" && (
+                    <div className="space-y-3 border-t pt-3 mt-3">
+                      {appointment.diagnosis && (
+                        <div>
+                          <p className="text-sm font-medium text-gray-900 mb-1">
+                            Diagnosis
+                          </p>
+                          <p className="text-sm text-gray-600 whitespace-pre-line">
+                            {appointment.diagnosis}
+                          </p>
+                        </div>
+                      )}
+
+                      {appointment.prescription && (
+                        <div>
+                          <p className="text-sm font-medium text-gray-900 mb-1">
+                            Prescription
+                          </p>
+                          <p className="text-sm text-gray-600 whitespace-pre-line">
+                            {appointment.prescription}
+                          </p>
                         </div>
                       )}
                     </div>
-                  </div>
-                </div>
-
-                <div className="md:w-80">
-                  <div className="space-y-4">
-                    <div className="text-right">
-                      <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(appointment.status)}`}>
-                        {appointment.status}
-                      </span>
-                    </div>
-
-                    {/* Action Buttons */}
-                    {appointment.status === 'pending' && (
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => updateStatus(appointment._id, 'confirmed')}
-                          className="btn btn-primary flex-1 flex items-center justify-center gap-2"
-                        >
-                          <CheckCircle className="w-4 h-4" />
-                          Confirm
-                        </button>
-                        <button
-                          onClick={() => updateStatus(appointment._id, 'cancelled')}
-                          className="btn btn-danger flex-1 flex items-center justify-center gap-2"
-                        >
-                          <XCircle className="w-4 h-4" />
-                          Reject
-                        </button>
-                      </div>
-                    )}
-
-                    {appointment.status === 'confirmed' && (
-                      <button
-                        onClick={() => openEditModal(appointment)}
-                        className="btn btn-primary w-full flex items-center justify-center gap-2"
-                      >
-                        <CheckCircle className="w-4 h-4" />
-                        Add Diagnosis &amp; Complete
-                      </button>
-                    )}
-
-                    {appointment.status === 'completed' && (
-                      <div className="space-y-3">
-                        {appointment.diagnosis && (
-                          <div>
-                            <p className="text-sm font-medium text-gray-900 mb-1">Diagnosis:</p>
-                            <p className="text-sm text-gray-600 whitespace-pre-line">
-                              {appointment.diagnosis}
-                            </p>
-                          </div>
-                        )}
-                        {appointment.prescription && (
-                          <div>
-                            <p className="text-sm font-medium text-gray-900 mb-1">Prescription:</p>
-                            <p className="text-sm text-gray-600 whitespace-pre-line">
-                              {appointment.prescription}
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
+                  )}
                 </div>
               </div>
             </div>
+
           ))}
         </div>
       )}
